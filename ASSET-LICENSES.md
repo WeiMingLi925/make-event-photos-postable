@@ -4,6 +4,7 @@ WEI-MING LI licenses the original software, Skill instructions, and documentatio
 
 | Files | Source and terms |
 | --- | --- |
+| `assets/readme-cover.jpg` | AI-generated opening illustration created for this project. It depicts a fictional conference scene. |
 | `examples/sample-event/wide.jpg`, `examples/sample-event/closer.jpg`, `assets/same-event-demo.jpg` | Base photograph *Stage Ready*, by Status 401, is [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The demo adds a fictional agenda, simulates blur in the wide frame, crops a closer frame, and labels the comparison. The original project contributions to these demo files are offered under MIT. [Source photograph](https://commons.wikimedia.org/wiki/File:Stage_Ready.jpg) |
 | `examples/workshop-agenda.png`, `examples/sample-event/agenda.txt` | Original fictional workshop agenda for this repository, covered by MIT. |
 | `examples/corner-seat.jpg`, `assets/corner-seat.png` | *Plenary session, Bucharest, 2 July 2024*, Alex Micsik / AGERPRES FOTO, published by the OSCE Parliamentary Assembly. The repository uses a 960 × 640 source rendition and a labelled before-and-after perspective correction. Both files are [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Keep attribution and indicate changes when reusing the photo or comparison. [Source photograph and original credit](https://commons.wikimedia.org/wiki/File:Plenary_session,_Bucharest,_2_July_2024_(53832190580).jpg) |
@@ -15,7 +16,7 @@ The source download links to upstream dependencies. Each wheel has its own upstr
 
 ## 繁體中文
 
-WEI-MING LI 以 [MIT 授權](LICENSE)分享這個專案的原創程式、Skill 指引和文件。上表逐一列出範例圖的來源和授權。舞台底圖採 CC0，模擬投影的專案原創部分採 MIT。角落側拍的照片和對照採 CC BY-SA 2.0，再利用時請保留來源和作者，並標明修改。作者提供的講者照獲准用於本專案示範。畫面中的投影片素材與標誌保留各自的權利，另作使用時請向相應權利人取得同意。
+WEI-MING LI 以 [MIT 授權](LICENSE)分享這個專案的原創程式、Skill 指引和文件。上表逐一列出範例圖的來源和授權。首頁封面是為本專案生成的虛構會場示意圖。舞台底圖採 CC0，模擬投影的專案原創部分採 MIT。角落側拍的照片和對照採 CC BY-SA 2.0，再利用時請保留來源和作者，並標明修改。作者提供的講者照獲准用於本專案示範。畫面中的投影片素材與標誌保留各自的權利，另作使用時請向相應權利人取得同意。
 
 你自己的照片和輸出成品由相應權利人保有權利。本專案不取得其所有權。照片裡的人物、投影片和標誌仍須依原有權利及使用許可處理。
 

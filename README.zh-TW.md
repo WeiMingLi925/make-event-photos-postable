@@ -2,6 +2,8 @@
 
 [English](README.md) · [使用指南](docs/usage.md#繁體中文) · [MIT 授權](LICENSE)
 
+![Make Event Photos Postable。從會場角落拿手機拍照，畫面裡投影歪斜，講者太暗。](assets/readme-cover.jpg)
+
 > 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，照片裡投影歪了，講者又太暗。
 
 這個 AI Skill 專門救活動照。把同事拍回來的整個資料夾交給它。它會讀投影上的字，對照你放進去的議程或簡報，再從同場照片裡找同一頁拍得更清楚的畫面。把講者提亮、投影拉正，整理成新聞稿和社群可以用的照片。
