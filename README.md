@@ -14,9 +14,11 @@ An AI Skill for rescuing event photos. Give it the folder your team brought back
 
 Recover slide text from a closer photo, straighten a corner shot, and limit facial distortion during perspective correction.
 
-[![Three before-and-after examples showing recovered slide text, a straighter stage, and the speaker’s face after perspective correction.](assets/promo-preview.gif)](assets/make-event-photos-postable-promo.mp4)
+[**Download the video with sound (MP4)**](assets/make-event-photos-postable-promo.mp4?raw=true) · English narration and captions · [Media credits](ASSET-LICENSES.md)
 
-[**Watch the full video (MP4)**](assets/make-event-photos-postable-promo.mp4) · English narration and captions · [Media credits](ASSET-LICENSES.md)
+*Silent preview*
+
+![Three before-and-after examples showing recovered slide text, a straighter stage, and the speaker’s face after perspective correction.](assets/promo-preview.gif)
 
 ## Use with an AI assistant
 

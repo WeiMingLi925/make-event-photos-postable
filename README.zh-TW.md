@@ -14,9 +14,11 @@
 
 用同場近照補回投影字、把角落側拍拉正，校正透視時也能限制講者臉部變形。
 
-[![三組實跑前後對照。投影字恢復可讀、角落側拍的舞台變正，並比較透視校正前後的講者臉部。](assets/promo-preview.gif)](assets/make-event-photos-postable-promo.mp4)
+[**下載有聲完整版（MP4）**](assets/make-event-photos-postable-promo.mp4?raw=true) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
 
-[**看完整版影片（MP4）**](assets/make-event-photos-postable-promo.mp4) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
+*無聲預覽*
+
+![三組實跑前後對照。投影字恢復可讀、角落側拍的舞台變正，並比較透視校正前後的講者臉部。](assets/promo-preview.gif)
 
 ## 交給 AI 助手
 
