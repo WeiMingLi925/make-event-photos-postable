@@ -20,18 +20,28 @@ Recover slide text from a closer photo, straighten a corner shot, and limit faci
 
 ## Use with an AI assistant
 
+Choose an assistant that can open your project folder, inspect photos, and run Python. Each option uses the same [SKILL.md](SKILL.md) and bundled photo tool.
+
+| Assistant | Model to start with |
+| --- | --- |
+| Gemini CLI | A Gemini Pro model with image input |
+| Qwen Code | An image-capable Qwen model, such as Qwen3.6-Plus if available |
+| Claude Code | Claude Sonnet |
+| Codex | An image-capable GPT model available in your session |
+
 1. On GitHub, choose **Code → Download ZIP** and unzip the project.
-2. Open the project in **Codex Local** and give it access to your event folder. Include any agenda or slides you want it to consult. Choose **GPT-6.2 Sol** if available.
+2. Open the unzipped project in your assistant, or start its terminal session from that folder. Give it access to the event photos and any agenda or slides you want it to consult. See the [setup for each assistant](docs/usage.md#ai-assistant-compatibility).
 3. Paste this into the chat.
 
 ```text
-Use this project's SKILL.md to fix the photos in my event folder.
+Read this project's SKILL.md and use it to fix the photos in my event folder.
 Check the projected text against the other photos and any agenda or slides.
+Run the bundled Python tool and keep my originals intact.
 Give me one ZIP with a press lead, a room photo, and useful social crops.
 Tell me which files you used to verify a page or restore slide pixels.
 ```
 
-You can name the outlet, such as LinkedIn or Instagram. The assistant follows [SKILL.md](SKILL.md) to inspect the files and run the bundled tool. See the [assistant compatibility guide](docs/usage.md#other-ai-assistants) for Claude and ChatGPT on the web.
+You can name the outlet, such as LinkedIn or Instagram. If you are trying a new assistant or using a web chat, [run the sample first](docs/usage.md#check-your-setup). You can also [run the demo directly in Python](#quick-start).
 
 ## How the folder informs each edit
 

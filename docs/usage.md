@@ -3,7 +3,7 @@
 [Back to the README](../README.md) · [繁體中文](#繁體中文)
 
 - [Platform and offline setup](#platform-and-offline-setup)
-- [AI assistant compatibility](#other-ai-assistants)
+- [AI assistant compatibility](#ai-assistant-compatibility)
 - [Command-line examples](#command-line-examples)
 - [Correction controls](#correction-controls)
 - [Tests and reporting](#tests-and-reporting)
@@ -29,30 +29,44 @@ python3 scripts/setup_env.py --wheelhouse ./wheels
 
 Either install mode verifies the same pinned hashes. Install as your ordinary account in a project directory you can write to. [Security policy](../SECURITY.md)
 
-## Other AI assistants
+<a name="other-ai-assistants"></a>
 
-**Codex Local** is the recommended workflow. Open the project folder and choose **GPT-6.2 Sol** if available. A compatible assistant needs to read the event files, inspect images, and execute the bundled Python tool. [Codex Local](https://learn.chatgpt.com/docs/environments/modes) · [Model guide](https://learn.chatgpt.com/docs/model-selection)
+## AI assistant compatibility
 
-**Claude Sonnet 5.5** · With **Create and edit files** enabled, try importing the packaged `event-photo-rescue.zip` under **Customize → Skills**. Run the demo before sending your own photos. [Sonnet 5.5](https://www.anthropic.com/claude-sonnet-5-5) · [Claude Skills setup](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+The same [SKILL.md](../SKILL.md) works as a written workflow across assistants. Use a session that can read local files, see images, and execute Python with the pinned dependencies. Choose a model with image input so it can compare the projected lettering and mark the screen corners. Model access can vary by account or provider.
 
-<details>
-<summary>ChatGPT on the web · dependency check and demo prompt</summary>
+### Open the project in your assistant
 
-In the tested GPT-6.2 Medium chat, Data Analysis opened the standard ZIP, but its Pillow 12.3.0 could not run the bundled script. The same chat ran the demo after installing three matching PyPI wheels offline with the original SHA-256 hashes. That runtime was Linux x86-64 with CPython 3.13. [Model picker](https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt) · [Data Analysis](https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt)
+| Assistant | How to start | Model to try |
+| --- | --- | --- |
+| Gemini CLI | Open a terminal in the unzipped project and run `gemini`. Let its file tools read the supplied photos and approve the Python command when prompted. [Quickstart](https://geminicli.com/docs/get-started/) · [Image support](https://geminicli.com/docs/tools/file-system/) | Use `/model` to choose an available Gemini Pro model with image input. [Model selection](https://geminicli.com/docs/cli/model/) |
+| Qwen Code | Open a terminal in the project and run `qwen`. Check the selected provider and let Qwen Code read the photos and run the Python command. [Quickstart](https://qwenlm.github.io/qwen-code-docs/en/users/quickstart/) · [Image support](https://qwenlm.github.io/qwen-code-docs/en/developers/tools/file-system/) | Choose a main model with image input, such as `qwen3.6-plus` if your provider offers it. [Qwen image-capable models](https://www.alibabacloud.com/help/en/model-studio/vision) |
+| Claude Code | Open this project as a local folder in Claude Code on desktop, or run `claude` from the project directory. [Desktop](https://code.claude.com/docs/en/desktop) · [CLI quickstart](https://code.claude.com/docs/en/quickstart) · [Image support](https://code.claude.com/docs/en/tools-reference) | Start with Sonnet. In Claude Code, `/model sonnet` selects your provider's Sonnet model. [Model configuration](https://code.claude.com/docs/en/model-config) |
+| Codex | Open the project with **This computer** in the desktop app, or start `codex` from the project directory. [Desktop environments](https://learn.chatgpt.com/docs/environments/modes) · [CLI](https://developers.openai.com/codex/cli) | Choose an available GPT model with image input. [Model guide](https://learn.chatgpt.com/docs/model-selection) |
 
-1. Attach the project ZIP in a chat that has Data Analysis. Start with the demo files in the ZIP. [ZIP upload support](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
-2. If the environment is missing packages, supply compatible wheels prepared with the [offline setup](#platform-and-offline-setup). Ask the chat to install them through `scripts/setup_env.py --wheelhouse WHEEL_DIRECTORY` before running the demo.
-3. Paste the request below. Check for a downloadable `wide.jpg` and a JSON report with `status: saved` and `closer.jpg` as the reference. Use the [local workflow](../README.md#use-with-an-ai-assistant) if the environment blocks the demo.
+If the assistant can only see files inside the project directory, place a copy of the photos and the relevant agenda or slides in an `event-photos` folder there. Point the assistant at that folder. Use a separate output folder and review any requests to read files or run commands. The Python edits can run locally after setup. An assistant that uses a hosted model may send the files it reads to that provider. [Security and privacy](../SECURITY.md)
+
+### Check your setup
+
+Start with the bundled demo when trying a new assistant or a hosted session. The same prompt works in each assistant.
 
 ```text
-Open the attached ZIP with Data Analysis and read SKILL.md.
-Run scripts/fix_photos.py on examples/sample-event using
---event-plan examples/event-plan.json --output demo-output.
-Give me the actual demo-output/wide.jpg and the script's JSON report.
-If the ZIP, Python, or dependencies are unavailable, tell me which step is blocked.
+Read SKILL.md. Use the existing pinned Python setup, or run scripts/setup_env.py
+if the dependencies are missing. Look at examples/sample-event/wide.jpg and
+closer.jpg in the same folder. Run scripts/fix_photos.py on examples/sample-event
+with --event-plan examples/event-plan.json --output demo-output.
+Give me the actual demo-output/wide.jpg and the JSON report.
+If an image, Python, or a dependency is unavailable, tell me which step is blocked.
 ```
 
-Hosted attachments follow the provider's data policy. [Security and privacy](../SECURITY.md)
+Use a fresh output path if `demo-output` already exists. Check the report for `status: saved`, `slide_restored: true`, and `reference_photo: closer.jpg` on the wide shot. Then point the assistant at your own event photos and use the [README prompt](../README.md#use-with-an-ai-assistant). If your chat can inspect files but cannot run Python, ask it for a shortlist and an event plan, then run the [command-line workflow](#command-line-examples) with the plan.
+
+<details>
+<summary>Hosted chats and file tools</summary>
+
+A hosted chat needs ZIP access, Python execution with the pinned dependencies, and downloadable outputs. Upload only files you intend to share with that service. Try the bundled demo before using your own photos. In Claude on the web, use a session with file creation and code execution enabled and follow [Claude's custom skill instructions](https://support.claude.com/en/articles/12512180-use-skills-in-claude) if you want to import the skill.
+
+In one tested ChatGPT Data Analysis session, the ZIP opened and the demo ran after installing three matching offline wheels. Its preinstalled Pillow was incompatible with the project lock. If a hosted session is missing packages and allows their installation, prepare compatible wheels with the [offline setup](#platform-and-offline-setup) and ask it to run `scripts/setup_env.py --wheelhouse WHEEL_DIRECTORY` before running the demo. [ChatGPT Data Analysis](https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt)
 
 </details>
 
@@ -125,7 +139,7 @@ For an issue, include the system, Python version, the command used, and relevant
 [回繁體中文首頁](../README.zh-TW.md) · [English](#usage-guide)
 
 - [平台相容與離線安裝](#平台相容與離線安裝)
-- [其他 AI 助手](#其他-ai-助手)
+- [AI 助手相容性](#ai-助手相容性)
 - [命令列範例](#命令列範例)
 - [修圖參數](#修圖參數)
 - [測試與問題回報](#測試與問題回報)
@@ -151,30 +165,45 @@ python3 scripts/setup_env.py --wheelhouse ./wheels
 
 兩種安裝都會驗證同一份固定版本和雜湊。用一般帳號，在自己可以寫入的專案資料夾安裝即可。 [資安政策](../SECURITY.md)
 
-### 其他 AI 助手
+<a name="其他-ai-助手"></a>
 
-**Codex 本機模式（Local）**是建議流程。開啟專案資料夾，模型選單若有 **GPT-6.2 Sol** 就選它。要使用這套流程，助手需要能讀取你提供的活動檔案、檢視照片並執行修圖程式。 [Codex 本機模式](https://learn.chatgpt.com/docs/environments/modes) · [模型選擇](https://learn.chatgpt.com/docs/model-selection)
+### AI 助手相容性
 
-**Claude Sonnet 5.5** · 開啟**建立與編輯檔案**後，可在 **Customize → Skills** 試著匯入打包好的 `event-photo-rescue.zip`。先跑範例，再提供自己的照片。 [Sonnet 5.5](https://www.anthropic.com/claude-sonnet-5-5) · [Claude Skills 設定](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+不同助手都可以直接讀同一份 [SKILL.md](../SKILL.md) 當作工作指引。請使用能讀本機檔案、看圖片，並用指定版本的套件執行 Python 的工作階段。模型需要支援圖片輸入，才能比對投影上的筆畫和標記螢幕四角。可選的模型依帳號和服務商而異。
 
-<details>
-<summary>ChatGPT 網頁版 · 套件相容性與試跑指令</summary>
+#### 用你的助手開啟專案
 
-在 GPT-6.2 Medium 的實測對話中，「資料分析」能開啟標準 ZIP，但內建的 Pillow 12.3.0 跑不了包內程式。同一個對話用原本的 SHA-256 雜湊鎖離線安裝三個相符的 PyPI wheel 後，成功跑完範例。該環境是 Linux x86-64、CPython 3.13。 [模型選擇](https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt) · [資料分析](https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt)
+| 助手 | 如何開始 | 建議先用的模型 |
+| --- | --- | --- |
+| Gemini CLI | 在解壓後的專案資料夾開啟終端機，輸入 `gemini`。讓檔案工具讀取指定照片，並在詢問時核准 Python 指令。[快速開始](https://geminicli.com/docs/get-started/) · [圖片支援](https://geminicli.com/docs/tools/file-system/) | 用 `/model` 選帳號可用、支援圖片輸入的 Gemini Pro。[模型選擇](https://geminicli.com/docs/cli/model/) |
+| Qwen Code（千問） | 在專案資料夾開啟終端機，輸入 `qwen`。確認選用的服務商，讓助手讀照片並執行 Python。[快速開始](https://qwenlm.github.io/qwen-code-docs/en/users/quickstart/) · [圖片支援](https://qwenlm.github.io/qwen-code-docs/en/developers/tools/file-system/) | 選支援圖片輸入的主模型，例如服務商有提供的 `qwen3.6-plus`。[千問視覺模型](https://www.alibabacloud.com/help/en/model-studio/vision) |
+| Claude Code | 在 Claude Code 桌面版開啟本機專案資料夾，或在專案目錄輸入 `claude`。[桌面版](https://code.claude.com/docs/en/desktop) · [命令列快速開始](https://code.claude.com/docs/en/quickstart) · [圖片支援](https://code.claude.com/docs/en/tools-reference) | 先用 Sonnet。在 Claude Code 輸入 `/model sonnet`，會選用目前服務商提供的 Sonnet。[模型設定](https://code.claude.com/docs/en/model-config) |
+| Codex | 在桌面版選 **This computer** 開啟專案，或在專案目錄輸入 `codex`。[桌面工作環境](https://learn.chatgpt.com/docs/environments/modes) · [命令列](https://developers.openai.com/codex/cli) | 選目前帳號可用、支援圖片輸入的 GPT 模型。[模型指南](https://learn.chatgpt.com/docs/model-selection) |
 
-1. 在能用「資料分析」的對話附上專案 ZIP，先用 ZIP 裡的示範照片。 [ZIP 附件說明](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt)
-2. 如果環境缺套件，依[離線安裝說明](#平台相容與離線安裝)準備相容的 wheel，請助手先用 `scripts/setup_env.py --wheelhouse WHEEL_DIRECTORY` 安裝。
-3. 貼上下面的指令。確認有可下載的 `wide.jpg`，以及 JSON 報告的 `status: saved` 和參照檔 `closer.jpg`。如果環境卡住，請用[本機流程](../README.zh-TW.md#交給-ai-助手)。
+如果助手只能讀專案內的檔案，就在專案裡建立 `event-photos` 資料夾，把這次要用的照片、議程或簡報複製進去，並把資料夾位置告訴助手。請另用輸出資料夾，並確認助手要求讀取的檔案和執行的指令。安裝完成後，Python 修圖可以在本機執行。若助手使用雲端模型，它讀到的檔案可能會傳給該服務商。[資安與隱私](../SECURITY.md)
+
+#### 先確認助手能跑
+
+第一次用某個助手或雲端工作階段時，先用內附示範。這段提示詞可以交給任何一個上述助手。
 
 ```text
-請用資料分析打開附上的 ZIP，先讀 SKILL.md。
-用 scripts/fix_photos.py 跑 examples/sample-event，
+請先讀 SKILL.md。使用專案現有的 Python 環境和固定套件版本，
+如果缺少套件，用 scripts/setup_env.py 安裝。
+請查看 examples/sample-event 裡的 wide.jpg 和 closer.jpg。
+執行 scripts/fix_photos.py 處理 examples/sample-event，
 加上 --event-plan examples/event-plan.json --output demo-output。
-給我實際輸出的 demo-output/wide.jpg 和程式的 JSON 報告。
-如果 ZIP、Python 或套件無法使用，請直接說卡在哪一步。
+給我實際輸出的 demo-output/wide.jpg 和 JSON 報告。
+如果圖片、Python 或套件沒辦法使用，請直接說卡在哪一步。
 ```
 
-上傳到雲端的附件依該服務的資料政策處理。 [資安與隱私](../SECURITY.md)
+如果 `demo-output` 已存在，請換新的輸出路徑。確認遠景的報告有 `status: saved`、`slide_restored: true`，以及 `reference_photo: closer.jpg`。通過後，把自己的活動資料夾交給助手，再用 [README 的提示詞](../README.zh-TW.md#交給-ai-助手)。如果目前的聊天可以看檔案但無法執行 Python，可先請它選圖並整理修圖設定，再用[命令列流程](#命令列範例)套用設定。
+
+<details>
+<summary>網頁版與雲端檔案工具</summary>
+
+雲端聊天需要能開 ZIP、用相容套件執行 Python，並提供可下載的成品。只上傳你打算提供給該服務的檔案，先用內附範例測試。Claude 網頁版請使用已開啟檔案建立和程式執行工具的工作階段。若想匯入 Skill，可看 [Claude 自訂 Skill 設定](https://support.claude.com/en/articles/12512180-use-skills-in-claude)。
+
+在一次 ChatGPT「資料分析」實測中，對話能打開 ZIP。內建 Pillow 與專案鎖定版本不相容，離線安裝三個相符的 wheel 後才跑完示範。如果雲端工作階段缺少套件且可執行安裝，請依[離線安裝說明](#平台相容與離線安裝)準備相符的 wheel，讓助手先執行 `scripts/setup_env.py --wheelhouse WHEEL_DIRECTORY` 再跑示範。[ChatGPT 資料分析](https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt)
 
 </details>
 
