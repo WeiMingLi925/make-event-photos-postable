@@ -20,14 +20,9 @@ Recover slide text from a closer photo, straighten a corner shot, and limit faci
 
 ## Use with an AI assistant
 
-Choose an assistant that can open your project folder, inspect photos, and run Python. Each option uses the same [SKILL.md](SKILL.md) and bundled photo tool.
+Use **Gemini CLI**, **Qwen Code**, **Claude Code**, **Codex**, or another assistant that can read your project folder, inspect photos, and run Python. They all follow the same [SKILL.md](SKILL.md).
 
-| Assistant | Model to start with |
-| --- | --- |
-| Gemini CLI | A Gemini Pro model with image input |
-| Qwen Code | An image-capable Qwen model, such as Qwen3.6-Plus if available |
-| Claude Code | Claude Sonnet |
-| Codex | An image-capable GPT model available in your session |
+**Run it yourself with Python.** For batch corrections or a prepared edit plan, use the [command-line quick start](#quick-start). The photo tool runs locally after setup and requires no AI account or API key.
 
 1. On GitHub, choose **Code → Download ZIP** and unzip the project.
 2. Open the unzipped project in your assistant, or start its terminal session from that folder. Give it access to the event photos and any agenda or slides you want it to consult. See the [setup for each assistant](docs/usage.md#ai-assistant-compatibility).

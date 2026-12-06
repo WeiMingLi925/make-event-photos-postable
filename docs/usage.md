@@ -33,16 +33,18 @@ Either install mode verifies the same pinned hashes. Install as your ordinary ac
 
 ## AI assistant compatibility
 
-The same [SKILL.md](../SKILL.md) works as a written workflow across assistants. Use a session that can read local files, see images, and execute Python with the pinned dependencies. Choose a model with image input so it can compare the projected lettering and mark the screen corners. Model access can vary by account or provider.
+The same [SKILL.md](../SKILL.md) describes the workflow for every assistant. The assistant reads the event files, compares photos and slide wording, and prepares the edit plan. The bundled Python tool applies that plan locally. You can also [run Python directly](#command-line-examples) for a basic batch pass or a plan you supply. The project does not require an AI API key.
+
+For the assistant workflow, use a session with file access, image input, and permission to run Python. Sign in or configure the assistant using the method supported by that service. In Gemini CLI, review the workspace trust prompt for the project folder before allowing it to run tools.
 
 ### Open the project in your assistant
 
-| Assistant | How to start | Model to try |
-| --- | --- | --- |
-| Gemini CLI | Open a terminal in the unzipped project and run `gemini`. Let its file tools read the supplied photos and approve the Python command when prompted. [Quickstart](https://geminicli.com/docs/get-started/) · [Image support](https://geminicli.com/docs/tools/file-system/) | Use `/model` to choose an available Gemini Pro model with image input. [Model selection](https://geminicli.com/docs/cli/model/) |
-| Qwen Code | Open a terminal in the project and run `qwen`. Check the selected provider and let Qwen Code read the photos and run the Python command. [Quickstart](https://qwenlm.github.io/qwen-code-docs/en/users/quickstart/) · [Image support](https://qwenlm.github.io/qwen-code-docs/en/developers/tools/file-system/) | Choose a main model with image input, such as `qwen3.6-plus` if your provider offers it. [Qwen image-capable models](https://www.alibabacloud.com/help/en/model-studio/vision) |
-| Claude Code | Open this project as a local folder in Claude Code on desktop, or run `claude` from the project directory. [Desktop](https://code.claude.com/docs/en/desktop) · [CLI quickstart](https://code.claude.com/docs/en/quickstart) · [Image support](https://code.claude.com/docs/en/tools-reference) | Start with Sonnet. In Claude Code, `/model sonnet` selects your provider's Sonnet model. [Model configuration](https://code.claude.com/docs/en/model-config) |
-| Codex | Open the project with **This computer** in the desktop app, or start `codex` from the project directory. [Desktop environments](https://learn.chatgpt.com/docs/environments/modes) · [CLI](https://developers.openai.com/codex/cli) | Choose an available GPT model with image input. [Model guide](https://learn.chatgpt.com/docs/model-selection) |
+| Assistant | How to start |
+| --- | --- |
+| Gemini CLI | Open a terminal in the unzipped project and run `gemini`. Let its file tools read the supplied photos and approve the Python command when prompted. [Quickstart and sign-in](https://geminicli.com/docs/get-started/) · [Image support](https://geminicli.com/docs/tools/file-system/) |
+| Qwen Code | Open a terminal in the project and run `qwen`. Use a configured provider that supports image input and tool use. [Quickstart](https://qwenlm.github.io/qwen-code-docs/en/users/quickstart/) · [Authentication options](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/) · [Image support](https://qwenlm.github.io/qwen-code-docs/en/developers/tools/file-system/) |
+| Claude Code | Open this project as a local folder in Claude Code on desktop, or run `claude` from the project directory. [Desktop](https://code.claude.com/docs/en/desktop) · [CLI quickstart](https://code.claude.com/docs/en/quickstart) · [Image support](https://code.claude.com/docs/en/tools-reference) |
+| Codex | Open the project with **This computer** in the desktop app, or start `codex` from the project directory. [Desktop environments](https://learn.chatgpt.com/docs/environments/modes) · [CLI](https://developers.openai.com/codex/cli) |
 
 If the assistant can only see files inside the project directory, place a copy of the photos and the relevant agenda or slides in an `event-photos` folder there. Point the assistant at that folder. Use a separate output folder and review any requests to read files or run commands. The Python edits can run locally after setup. An assistant that uses a hosted model may send the files it reads to that provider. [Security and privacy](../SECURITY.md)
 
@@ -169,16 +171,18 @@ python3 scripts/setup_env.py --wheelhouse ./wheels
 
 ### AI 助手相容性
 
-不同助手都可以直接讀同一份 [SKILL.md](../SKILL.md) 當作工作指引。請使用能讀本機檔案、看圖片，並用指定版本的套件執行 Python 的工作階段。模型需要支援圖片輸入，才能比對投影上的筆畫和標記螢幕四角。可選的模型依帳號和服務商而異。
+不同助手都可以直接讀同一份 [SKILL.md](../SKILL.md) 當作工作指引。助手讀活動資料、比對照片和投影文字，再準備修圖設定，實際修圖由內附的 Python 程式在本機執行。要做基礎批次修圖或套用你提供的設定，也可以[直接用命令列](#命令列範例)。本專案無須設定 AI API Key。
+
+要用助手流程，工作階段得能讀取檔案、看圖片，並獲准執行 Python。依你使用的助手登入或設定服務。Gemini CLI 若詢問是否信任工作資料夾，先確認路徑是這次要用的專案，再允許它執行工具。
 
 #### 用你的助手開啟專案
 
-| 助手 | 如何開始 | 建議先用的模型 |
-| --- | --- | --- |
-| Gemini CLI | 在解壓後的專案資料夾開啟終端機，輸入 `gemini`。讓檔案工具讀取指定照片，並在詢問時核准 Python 指令。[快速開始](https://geminicli.com/docs/get-started/) · [圖片支援](https://geminicli.com/docs/tools/file-system/) | 用 `/model` 選帳號可用、支援圖片輸入的 Gemini Pro。[模型選擇](https://geminicli.com/docs/cli/model/) |
-| Qwen Code（千問） | 在專案資料夾開啟終端機，輸入 `qwen`。確認選用的服務商，讓助手讀照片並執行 Python。[快速開始](https://qwenlm.github.io/qwen-code-docs/en/users/quickstart/) · [圖片支援](https://qwenlm.github.io/qwen-code-docs/en/developers/tools/file-system/) | 選支援圖片輸入的主模型，例如服務商有提供的 `qwen3.6-plus`。[千問視覺模型](https://www.alibabacloud.com/help/en/model-studio/vision) |
-| Claude Code | 在 Claude Code 桌面版開啟本機專案資料夾，或在專案目錄輸入 `claude`。[桌面版](https://code.claude.com/docs/en/desktop) · [命令列快速開始](https://code.claude.com/docs/en/quickstart) · [圖片支援](https://code.claude.com/docs/en/tools-reference) | 先用 Sonnet。在 Claude Code 輸入 `/model sonnet`，會選用目前服務商提供的 Sonnet。[模型設定](https://code.claude.com/docs/en/model-config) |
-| Codex | 在桌面版選 **This computer** 開啟專案，或在專案目錄輸入 `codex`。[桌面工作環境](https://learn.chatgpt.com/docs/environments/modes) · [命令列](https://developers.openai.com/codex/cli) | 選目前帳號可用、支援圖片輸入的 GPT 模型。[模型指南](https://learn.chatgpt.com/docs/model-selection) |
+| 助手 | 如何開始 |
+| --- | --- |
+| Gemini CLI | 在解壓後的專案資料夾開啟終端機，輸入 `gemini`。讓檔案工具讀取指定照片，並在詢問時核准 Python 指令。[快速開始與登入](https://geminicli.com/docs/get-started/) · [圖片支援](https://geminicli.com/docs/tools/file-system/) |
+| 千問 Qwen Code | 在專案資料夾開啟終端機，輸入 `qwen`。使用已設定且支援看圖及呼叫工具的服務。[快速開始](https://qwenlm.github.io/qwen-code-docs/en/users/quickstart/) · [登入與連線方式](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/) · [圖片支援](https://qwenlm.github.io/qwen-code-docs/en/developers/tools/file-system/) |
+| Claude Code | 在 Claude Code 桌面版開啟本機專案資料夾，或在專案目錄輸入 `claude`。[桌面版](https://code.claude.com/docs/en/desktop) · [命令列快速開始](https://code.claude.com/docs/en/quickstart) · [圖片支援](https://code.claude.com/docs/en/tools-reference) |
+| Codex | 在桌面版選 **This computer** 開啟專案，或在專案目錄輸入 `codex`。[桌面工作環境](https://learn.chatgpt.com/docs/environments/modes) · [命令列](https://developers.openai.com/codex/cli) |
 
 如果助手只能讀專案內的檔案，就在專案裡建立 `event-photos` 資料夾，把這次要用的照片、議程或簡報複製進去，並把資料夾位置告訴助手。請另用輸出資料夾，並確認助手要求讀取的檔案和執行的指令。安裝完成後，Python 修圖可以在本機執行。若助手使用雲端模型，它讀到的檔案可能會傳給該服務商。[資安與隱私](../SECURITY.md)
 

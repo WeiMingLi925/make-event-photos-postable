@@ -20,14 +20,9 @@
 
 ## 交給 AI 助手
 
-選一個能開啟專案資料夾、看照片並執行 Python 的助手。以下選項都用同一份 [SKILL.md](SKILL.md) 和內附的修圖程式。
+可以用 **Gemini CLI**、**千問 Qwen Code**、**Claude Code**、**Codex**，或其他能讀專案資料夾、看照片並執行 Python 的助手。這些助手都讀同一份 [SKILL.md](SKILL.md)。
 
-| 助手 | 建議先用的模型 |
-| --- | --- |
-| Gemini CLI | 支援圖片輸入的 Gemini Pro |
-| Qwen Code（千問） | 支援圖片輸入的千問模型，例如帳號可用的 Qwen3.6-Plus |
-| Claude Code | Claude Sonnet |
-| Codex | 目前工作階段可用、支援圖片輸入的 GPT 模型 |
+**也可以直接用 Python。** 批次修圖或套用已準備好的修圖設定，請見[命令列快速開始](#快速開始)。安裝後可在本機修圖，無須 AI 帳戶或 API Key。
 
 1. 在 GitHub 按 **Code → Download ZIP**，下載後解壓縮。
 2. 用你的助手開啟解壓後的專案，或在該資料夾啟動助手的終端機版本。讓助手存取活動照片，以及你想讓它對照的議程或簡報。[查看各助手的開啟方式](docs/usage.md#ai-助手相容性)。
