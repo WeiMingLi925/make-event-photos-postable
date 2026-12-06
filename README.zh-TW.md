@@ -10,9 +10,13 @@
 
 [**交給 AI 助手**](#交給-ai-助手) · [**試跑示範**](#快速開始) · [**查看前後對照**](#實跑範例)
 
-![遠景的投影文字拍糊、同頁的清楚近照，以及修正後的遠景](assets/same-event-demo.jpg)
+## 25 秒看活動照怎麼救
 
-*同一頁在近照拍得更清楚，因此能補回遠景的投影細節。這組示範使用真實舞台照片與模擬投影。 [照片來源與授權](ASSET-LICENSES.md)*
+用同場近照補回投影字、把角落側拍拉正，校正透視時也能限制講者臉部變形。
+
+[![三組實跑前後對照。投影字恢復可讀、角落側拍的舞台變正，並比較透視校正前後的講者臉部。](assets/promo-preview.gif)](assets/make-event-photos-postable-promo.mp4)
+
+[**看完整版影片（MP4）**](assets/make-event-photos-postable-promo.mp4) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
 
 ## 交給 AI 助手
 
@@ -42,6 +46,10 @@ AI 助手先挑參照，Python 執行透視、曝光和投影修正，並可另�
 ## 實跑範例
 
 ### 讓同資料夾的照片互相補細節
+
+![遠景的投影文字拍糊、同頁的清楚近照，以及修正後的遠景](assets/same-event-demo.jpg)
+
+*同一頁在近照拍得更清楚，因此能補回遠景的投影細節。這組示範使用真實舞台照片與模擬投影。 [照片來源與授權](ASSET-LICENSES.md)*
 
 [範例資料夾](examples/sample-event)內的[文字議程](examples/sample-event/agenda.txt)用來核對頁面，清楚的 `closer.jpg` 則提供 `wide.jpg` 需要補回的字跡。程式會比對兩張的投影，再讓補入的細節配合遠景投影原有的色調和光線。
 

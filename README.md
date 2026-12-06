@@ -10,9 +10,13 @@ An AI Skill for rescuing event photos. Give it the folder your team brought back
 
 [**Start with an AI assistant**](#use-with-an-ai-assistant) · [**Run the demo**](#quick-start) · [**See the examples**](#examples)
 
-![A blurry projection, a sharper photo of the same page, and the corrected wide shot](assets/same-event-demo.jpg)
+## See the rescue in 25 seconds
 
-*The wide shot gets its slide detail from a closer frame. The demo uses a real stage photo and a simulated projection. [Photo credit and terms](ASSET-LICENSES.md)*
+Recover slide text from a closer photo, straighten a corner shot, and limit facial distortion during perspective correction.
+
+[![Three before-and-after examples showing recovered slide text, a straighter stage, and the speaker’s face after perspective correction.](assets/promo-preview.gif)](assets/make-event-photos-postable-promo.mp4)
+
+[**Watch the full video (MP4)**](assets/make-event-photos-postable-promo.mp4) · English narration and captions · [Media credits](ASSET-LICENSES.md)
 
 ## Use with an AI assistant
 
@@ -42,6 +46,10 @@ The assistant chooses the references. Python applies the perspective, exposure, 
 ## Examples
 
 ### Test same-folder references with the bundled demo
+
+![A blurry projection, a sharper photo of the same page, and the corrected wide shot](assets/same-event-demo.jpg)
+
+*The wide shot gets its slide detail from a closer frame. The demo uses a real stage photo and a simulated projection. [Photo credit and terms](ASSET-LICENSES.md)*
 
 In the [demo folder](examples/sample-event), the [agenda](examples/sample-event/agenda.txt) identifies the page. The sharper `closer.jpg` supplies the strokes reproduced in `wide.jpg`. The script checks the match and adjusts the source to the screen’s original light and color.
 
