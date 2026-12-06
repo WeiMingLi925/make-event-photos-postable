@@ -2,7 +2,7 @@
 
 [English](README.md) · [使用指南](docs/usage.md#繁體中文) · [MIT 授權](LICENSE)
 
-![Make Event Photos Postable。從會場角落拿手機拍照，畫面裡投影歪斜，講者太暗。](assets/readme-cover.jpg)
+![Make Event Photos Postable。同事拿著手機回來交照片，行銷同事指著歪掉的投影和太暗的講者說「這不能發」。](assets/readme-cover.jpg)
 
 > 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，照片裡投影歪了，講者又太暗。
 

@@ -2,7 +2,7 @@
 
 [繁體中文](README.zh-TW.md) · [Usage guide](docs/usage.md) · [MIT License](LICENSE)
 
-![Make Event Photos Postable. From the corner of a conference room, a colleague photographs a dark speaker and a tilted projection on a phone.](assets/readme-cover.jpg)
+![Make Event Photos Postable. A nervous coworker hands over his event photos. The marketing lead points to a tilted projection and a dark speaker and says, “We can’t post this.”](assets/readme-cover.jpg)
 
 > The guy with the iPhone said, “I got it.” The press release goes out in an hour.
 
