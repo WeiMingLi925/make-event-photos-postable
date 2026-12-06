@@ -1,0 +1,14 @@
+.venv/
+.venv-*/
+/.env
+/.env.*
+wheels/
+*.whl
+__pycache__/
+.DS_Store
+event-photos/
+rescued/
+demo-output/
+corner-output/
+slide-output/
+lead-rescued/

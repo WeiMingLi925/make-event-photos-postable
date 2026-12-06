@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make Event Photos Postable"
+  short_description: "Rescue event photos using the whole event folder."
+  default_prompt: "Use $event-photo-rescue to match the projection against photos and documents in this event folder, then deliver a ZIP of corrected photos for press and social."

@@ -1,0 +1,35 @@
+{
+  "wide.jpg": {
+    "keep_color": true,
+    "reference": {
+      "photo": "closer.jpg",
+      "quad": [
+        14.656,
+        26.059,
+        77.315,
+        25.864,
+        78.786,
+        75.595,
+        14.068,
+        76.18
+      ],
+      "target_quad": [
+        42,
+        36.1,
+        63.3,
+        36,
+        63.8,
+        61.5,
+        41.8,
+        61.8
+      ],
+      "strength": 0.97
+    },
+    "no_faces": true
+  },
+  "closer.jpg": {
+    "keep_color": true,
+    "no_straighten": true,
+    "no_faces": true
+  }
+}
