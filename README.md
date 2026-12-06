@@ -2,7 +2,7 @@
 
 [繁體中文](README.zh-TW.md) · [Usage guide](docs/usage.md) · [MIT License](LICENSE)
 
-![Make Event Photos Postable. A nervous coworker hands over his event photos. The marketing lead points to a tilted projection and a dark speaker and says, “We can’t post this.”](assets/readme-cover.jpg)
+![Make Event Photos Postable. A nervous coworker hands over his event photos. The marketing lead points to a tilted projection and a dark speaker and says, “We can’t post this.” Below the comic, an actual run levels a screen from 4.9 to 0.3 degrees off level.](assets/readme-cover-proof.jpg)
 
 > The guy with the iPhone said, “I got it.” The press release goes out in an hour.
 
@@ -14,7 +14,7 @@ An AI Skill for rescuing event photos. Give it the folder your team brought back
 
 Recover slide text from a closer photo, straighten a corner shot, and limit facial distortion during perspective correction.
 
-[![Animated before-and-after preview. Click to watch the full demo on YouTube.](assets/promo-preview.gif)](https://youtu.be/w0cP7EA_e7A)
+[![Animated previews of the marked slide title and the two perspective corrections. Click to watch the full demo on YouTube.](assets/readme-preview.gif)](https://youtu.be/w0cP7EA_e7A)
 
 [**▶ Watch with sound on YouTube**](https://youtu.be/w0cP7EA_e7A) · English narration and captions · [Media credits](ASSET-LICENSES.md)
 
@@ -50,25 +50,29 @@ The assistant chooses the references. Python applies the perspective, exposure, 
 
 ## Examples
 
-### Test same-folder references with the bundled demo
+### A blurry slide, recovered from the photo next to it
 
-![A blurry projection, a sharper photo of the same page, and the corrected wide shot](assets/same-event-demo.jpg)
+![The blurry wide shot, a sharper photo of the same page, and the corrected wide shot with a brightness trace through the marked title](assets/same-event-calculation.jpg)
 
-*The wide shot gets its slide detail from a closer frame. The demo uses a real stage photo and a simulated projection. [Photo credit and terms](ASSET-LICENSES.md)*
+The [demo agenda](examples/sample-event/agenda.txt) identifies the slide. A sharper frame in the same folder supplies the real lettering. The center photo shows where the “Workshop agenda” lettering comes from. The tool matches the page, aligns the four corners, and blends the lettering into the wide shot’s projection light and color. Brightness spread along the marked title grows from **8 to 47 levels**. The demo uses a real stage photo with a simulated projection. [Photo credit and terms](ASSET-LICENSES.md)
 
-In the [demo folder](examples/sample-event), the [agenda](examples/sample-event/agenda.txt) identifies the page. The sharper `closer.jpg` supplies the strokes reproduced in `wide.jpg`. The script checks the match and adjusts the source to the screen’s original light and color.
+### Read the original lettering in a low-resolution lecture photo
 
-### From the corner seat · straighten the stage
+![A low-resolution lecture photo with a marked line through the same original letters before and after local contrast, plus a brighter speaker detail](assets/low-resolution-text-calculation.jpg)
 
-![A conference hall viewed from the corner, before and after correcting stage perspective](assets/corner-seat.png)
+The input was a **1,043 × 1,025** crop from a photo collage. A screen-only contrast pass makes the faint, recorded strokes easier to read, while a separate shadow lift brightens the speaker. Average brightness in the outlined face patch goes from **48 to 75** on the same 0–255 scale. Brightness spread along the marked line goes from **38 to 62 levels**. This run uses the original lettering in the photo. [Photo credit and terms](ASSET-LICENSES.md)
 
-*The stage lines are more level, and the rows of attendees stay in frame. Photo by Alex Micsik / AGERPRES FOTO, via the OSCE Parliamentary Assembly. [Source and CC BY-SA 2.0 terms](ASSET-LICENSES.md)*
+### A corner-seat shot with a straighter stage
 
-### Onstage speaker · correct the screen and bring out the original lettering
+![Before and after of a conference stage with marked screen corners, measured tilt, and a matching foreground attendee](assets/corner-seat-calculation.jpg)
 
-![A speaker beside a projected slide before and after correction, with close-ups of the letters and face](assets/author-perspective.jpg)
+The screen’s top edge goes from **8.9° to 4.5° off level**. Across an equal 300-pixel width, the screen edge rises **47 pixels before and 23 after**. The matching jacket marks an attendee who stays in the composition. [Try the command](docs/usage.md#correct-a-corner-seat-photo) · [Photo credit and CC BY-SA 2.0 terms](ASSET-LICENSES.md)
 
-*On the 1,477 × 1,108 source, the screen’s top edge goes from 4.9° to 0.3° off level. Local contrast brings out the recorded letters. Maximum sampled directional stretch in the marked face region is 3.9%. [Photo credit and terms](ASSET-LICENSES.md)*
+### A level screen with the speaker still looking like themselves
+
+![Before and after showing the corrected projection angle, a zoomed brightness trace through a marked stroke, matching eye, nose, and mouth guides, and a straighter stage edge below the speaker’s feet](assets/speaker-calculation.jpg)
+
+On a **1,477 × 1,108** source, the projection goes from **4.9° to 0.3° off level**. The edge beneath the speaker’s feet goes from **3.1° to 1.2° off level**. At the marked stroke, the letter-to-background brightness gap grows from **64 to 86 levels**. The face crops use the same magnification and mark the matching eyes, nose, and mouth. Across five points in the face region, the largest measured stretch was **3.9%**. [Photo credit and terms](ASSET-LICENSES.md)
 
 ## Quick start
 

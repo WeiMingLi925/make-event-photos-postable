@@ -108,7 +108,7 @@ Use the matching page and revision, exported as PNG. Mark its position in the ph
 
 ### Correct a corner-seat photo
 
-The stage gets a partial perspective correction. [See the comparison](../assets/corner-seat.png) and [photo credit](../ASSET-LICENSES.md).
+The stage gets a partial perspective correction. [See the comparison](../assets/corner-seat-calculation.jpg) and [photo credit](../ASSET-LICENSES.md).
 
 ```bash
 .venv/bin/python scripts/fix_photos.py examples/corner-seat.jpg --output ./corner-output --keep-color --no-faces \
@@ -248,7 +248,7 @@ examples/sample-event 裡的 wide.jpg 和 closer.jpg，告訴我近照上的標�
 
 #### 校正角落側拍
 
-這個範例會部分校正舞台透視。 [前後對照](../assets/corner-seat.png) · [照片來源](../ASSET-LICENSES.md)
+這個範例會部分校正舞台透視。 [前後對照](../assets/corner-seat-calculation.jpg) · [照片來源](../ASSET-LICENSES.md)
 
 ```bash
 .venv/bin/python scripts/fix_photos.py examples/corner-seat.jpg --output ./corner-output --keep-color --no-faces \

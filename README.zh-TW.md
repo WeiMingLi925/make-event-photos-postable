@@ -2,7 +2,7 @@
 
 [English](README.md) · [使用指南](docs/usage.md#繁體中文) · [MIT 授權](LICENSE)
 
-![Make Event Photos Postable。同事拿著手機回來交照片，行銷同事指著歪掉的投影和太暗的講者說「這不能發」。](assets/readme-cover.jpg)
+![Make Event Photos Postable。同事拿著手機回來交照片，行銷同事指著歪掉的投影和太暗的講者說「這不能發」。漫畫下方展示實跑成果，投影上緣由偏離水平 4.9 度降至 0.3 度。](assets/readme-cover-proof.jpg)
 
 > 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，照片裡投影歪了，講者又太暗。
 
@@ -14,7 +14,7 @@
 
 用同場近照補回投影字、把角落側拍拉正，校正透視時也能限制講者臉部變形。
 
-[![活動照修復前後的動圖。點擊前往 YouTube 看完整版。](assets/promo-preview.gif)](https://youtu.be/w0cP7EA_e7A)
+[![投影補字和兩組透視修正的動圖。點擊前往 YouTube 看完整版。](assets/readme-preview.gif)](https://youtu.be/w0cP7EA_e7A)
 
 [**▶ 到 YouTube 看有聲版**](https://youtu.be/w0cP7EA_e7A) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
 
@@ -50,25 +50,29 @@ AI 助手先挑參照，Python 執行透視、曝光和投影修正，並可另�
 
 ## 實跑範例
 
-### 讓同資料夾的照片互相補細節
+### 遠景投影拍糊了，用同資料夾的近照救回來
 
-![遠景的投影文字拍糊、同頁的清楚近照，以及修正後的遠景](assets/same-event-demo.jpg)
+![對照投影拍糊的遠景、同頁清楚近照與修正成品，並放大標記的標題和前後亮度曲線](assets/same-event-calculation.jpg)
 
-*同一頁在近照拍得更清楚，因此能補回遠景的投影細節。這組示範使用真實舞台照片與模擬投影。 [照片來源與授權](ASSET-LICENSES.md)*
+先用[範例議程](examples/sample-event/agenda.txt)核對投影片頁面，再從同資料夾的清楚近照取回原有字跡。中間的近照就是「Workshop agenda」字跡的來源。程式確認是同一頁，再對齊投影四角，讓補回的字跡融入遠景投影原有的光線和色調。沿著標記的標題取樣，亮度差幅從 **8 增至 47 階**。這組使用真實舞台照片和模擬投影。 [照片來源與授權](ASSET-LICENSES.md)
 
-[範例資料夾](examples/sample-event)內的[文字議程](examples/sample-event/agenda.txt)用來核對頁面，清楚的 `closer.jpg` 則提供 `wide.jpg` 需要補回的字跡。程式會比對兩張的投影，再讓補入的細節配合遠景投影原有的色調和光線。
+### 低解析演講照，讓原本拍到的投影字更清楚
 
-### 坐在角落拍 · 把舞台拉正
+![低解析演講照的前後對照，投影上標出同一行原有字跡和亮度曲線，並放大講者提亮後的臉部細節](assets/low-resolution-text-calculation.jpg)
 
-![從會場角落拍攝，校正舞台透視前後的對照](assets/corner-seat.png)
+原圖是從拼貼照裁出的 **1,043 × 1,025** 像素照片。程式局部拉開螢幕的對比，加強原本拍到的淡字，並另外提亮講者臉上的陰影。虛線框內同一塊臉部區域，在 0–255 的亮度刻度上平均從 **48 升到 75**。沿著標記的同一行字取樣，亮度差幅從 **38 增至 62 階**。 [照片來源與使用條款](ASSET-LICENSES.md)
 
-*舞台線條變得更平，成排的觀眾也保留在畫面中。照片由 Alex Micsik / AGERPRES FOTO 拍攝，OSCE Parliamentary Assembly 提供。 [來源與 CC BY-SA 2.0 授權](ASSET-LICENSES.md)*
+### 坐在角落拍，舞台也能拉正
 
-### 講者在台上 · 拉正投影並改善原有字跡
+![會場舞台的校正前後，標出投影四角、實測角度與同一位前景觀眾](assets/corner-seat-calculation.jpg)
 
-![講者與投影修正前後的對照，附文字和臉部特寫](assets/author-perspective.jpg)
+投影上緣與水平線的夾角從 **8.9° 降到 4.5°**。以相同的 300 像素水平寬度來看，投影上緣的高低差從 **47 降到 23 像素**。前景用同一件外套標出校正後仍在構圖中的觀眾。 [重跑指令](docs/usage.md#校正角落側拍) · [照片來源與 CC BY-SA 2.0 授權](ASSET-LICENSES.md)
 
-*原圖 1,477 × 1,108 像素。投影上緣與水平線的夾角由 4.9° 降至 0.3°，局部對比讓原有字跡更容易讀。臉部選區量得的最大方向性拉伸為 3.9%。 [照片來源與使用條款](ASSET-LICENSES.md)*
+### 投影拉正，講者看起來還是本人
+
+![投影校正前後，附指定筆畫放大的亮度曲線、眼鼻嘴對位標記，以及講者腳邊的舞台邊線對照](assets/speaker-calculation.jpg)
+
+原圖只有 **1,477 × 1,108** 像素。投影上緣與水平線的夾角從 **4.9° 降到 0.3°**。講者腳邊的舞台邊線也從 **3.1° 降到 1.2°**。標記處的筆畫與背景亮度差從 **64 增至 86 階**。兩張臉部特寫維持同倍率，並標出對應的眼、鼻、嘴。臉部區域取五點量測，最大拉伸為 **3.9%**。 [照片來源與使用條款](ASSET-LICENSES.md)
 
 ## 快速開始
 
