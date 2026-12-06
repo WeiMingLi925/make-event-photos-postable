@@ -54,10 +54,13 @@ Start with the bundled demo when trying a new assistant or a hosted session. The
 
 ```text
 Read SKILL.md. Use the existing pinned Python setup, or run scripts/setup_env.py
-if the dependencies are missing. Look at examples/sample-event/wide.jpg and
-closer.jpg in the same folder. Run scripts/fix_photos.py on examples/sample-event
-with --event-plan examples/event-plan.json --output demo-output.
-Give me the actual demo-output/wide.jpg and the JSON report.
+if the dependencies are missing. Open wide.jpg and closer.jpg in
+examples/sample-event with a built-in image reader such as Read, read_file,
+or view_image. Tell me the heading you can read in closer.jpg.
+Run scripts/fix_photos.py on examples/sample-event with
+--event-plan examples/event-plan.json --output demo-output.
+Open demo-output/wide.jpg with your image-reading tool and compare its slide
+with the original. Give me the actual output JPEG and the JSON report.
 If an image, Python, or a dependency is unavailable, tell me which step is blocked.
 ```
 
@@ -193,10 +196,11 @@ python3 scripts/setup_env.py --wheelhouse ./wheels
 ```text
 請先讀 SKILL.md。使用專案現有的 Python 環境和固定套件版本，
 如果缺少套件，用 scripts/setup_env.py 安裝。
-請查看 examples/sample-event 裡的 wide.jpg 和 closer.jpg。
+請用內建讀圖工具（例如 Read、read_file 或 view_image）開啟
+examples/sample-event 裡的 wide.jpg 和 closer.jpg，告訴我近照上的標題。
 執行 scripts/fix_photos.py 處理 examples/sample-event，
 加上 --event-plan examples/event-plan.json --output demo-output。
-給我實際輸出的 demo-output/wide.jpg 和 JSON 報告。
+用讀圖工具開啟 demo-output/wide.jpg，和原圖比對投影，再給我實際的 JPEG 和 JSON 報告。
 如果圖片、Python 或套件沒辦法使用，請直接說卡在哪一步。
 ```
 
