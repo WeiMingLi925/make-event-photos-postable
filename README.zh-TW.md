@@ -14,9 +14,9 @@
 
 用同場近照補回投影字、把角落側拍拉正，校正透視時也能限制講者臉部變形。
 
-[![在 YouTube 播放 25 秒活動照修復示範](https://i.ytimg.com/vi/w0cP7EA_e7A/maxresdefault.jpg)](https://youtu.be/w0cP7EA_e7A)
+[![活動照修復前後的動圖。點擊前往 YouTube 看完整版。](assets/promo-preview.gif)](https://youtu.be/w0cP7EA_e7A)
 
-[**▶ 在 YouTube 播放**](https://youtu.be/w0cP7EA_e7A) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
+[**▶ 到 YouTube 看有聲版**](https://youtu.be/w0cP7EA_e7A) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
 
 ## 交給 AI 助手
 
