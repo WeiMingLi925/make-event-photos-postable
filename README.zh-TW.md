@@ -2,7 +2,7 @@
 
 [English](README.md) · [使用指南](docs/usage.md#繁體中文) · [MIT 授權](LICENSE)
 
-[![Make Event Photos Postable。同事拿著手機回來交照片，行銷同事指著歪掉的投影和太暗的講者說「這不能發」。](assets/readme-cover.jpg)](https://youtu.be/w0cP7EA_e7A)
+![Make Event Photos Postable。同事拿著手機回來交照片，行銷同事指著歪掉的投影和太暗的講者說「這不能發」。](assets/readme-cover.jpg)
 
 > 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，照片裡投影歪了，講者又太暗。
 
@@ -14,11 +14,9 @@
 
 用同場近照補回投影字、把角落側拍拉正，校正透視時也能限制講者臉部變形。
 
-[**在 YouTube 播放**](https://youtu.be/w0cP7EA_e7A) · [下載 MP4](assets/make-event-photos-postable-promo.mp4?raw=true) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
+[![在 YouTube 播放 25 秒活動照修復示範](https://i.ytimg.com/vi/w0cP7EA_e7A/maxresdefault.jpg)](https://youtu.be/w0cP7EA_e7A)
 
-*無聲預覽*
-
-![三組實跑前後對照。投影字恢復可讀、角落側拍的舞台變正，並比較透視校正前後的講者臉部。](assets/promo-preview.gif)
+[**▶ 在 YouTube 播放**](https://youtu.be/w0cP7EA_e7A) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
 
 ## 交給 AI 助手
 
