@@ -54,7 +54,9 @@ The assistant chooses the references. Python applies the perspective, exposure, 
 
 ![The blurry wide shot, a sharper photo of the same page, and the corrected wide shot with a brightness trace through the marked title](assets/same-event-calculation.jpg)
 
-The [demo agenda](examples/sample-event/agenda.txt) identifies the slide. A sharper frame in the same folder supplies the real lettering. The center photo shows where the “Workshop agenda” lettering comes from. The tool matches the page, aligns the four corners, and blends the lettering into the wide shot’s projection light and color. Brightness spread along the marked title grows from **8 to 47 levels**. The demo uses a real stage photo with a simulated projection. [Photo credit and terms](ASSET-LICENSES.md)
+![The same 10:00 Hands-on session line highlighted in agenda.txt, the close-up photo, and the corrected wide photo](assets/same-event-folder-evidence.jpg)
+
+The assistant uses the [agenda text](examples/sample-event/agenda.txt) to confirm the time and wording of **10:00 Hands-on session**. The bundled [event plan](examples/event-plan.json) points Python to `closer.jpg` for the photographed lettering. Python checks the image match, aligns the close-up to the projection, and writes the corrected `wide.jpg`. Brightness spread along the title grows from **8 to 47 levels**. The demo uses a real stage photo with a simulated projection. [Photo credit and terms](ASSET-LICENSES.md)
 
 ### Read the original lettering in a low-resolution lecture photo
 

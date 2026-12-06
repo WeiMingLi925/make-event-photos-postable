@@ -54,7 +54,9 @@ AI 助手先挑參照，Python 執行透視、曝光和投影修正，並可另�
 
 ![對照投影拍糊的遠景、同頁清楚近照與修正成品，並放大標記的標題和前後亮度曲線](assets/same-event-calculation.jpg)
 
-先用[範例議程](examples/sample-event/agenda.txt)核對投影片頁面，再從同資料夾的清楚近照取回原有字跡。中間的近照就是「Workshop agenda」字跡的來源。程式確認是同一頁，再對齊投影四角，讓補回的字跡融入遠景投影原有的光線和色調。沿著標記的標題取樣，亮度差幅從 **8 增至 47 階**。這組使用真實舞台照片和模擬投影。 [照片來源與授權](ASSET-LICENSES.md)
+![同一行 10:00 Hands-on session 在文字議程、近照和修正後的遠景中逐一對照](assets/same-event-folder-evidence.jpg)
+
+AI 助手用[文字議程](examples/sample-event/agenda.txt)核對 **10:00 Hands-on session** 的時間和寫法。[範例設定檔](examples/event-plan.json)指定 `closer.jpg` 提供照片裡的字跡。Python 驗證投影畫面相符後，把近照對齊投影並融入原有光線，輸出修好的 `wide.jpg`。標題的亮度差幅從 **8 增至 47 階**。這組使用真實舞台照片和模擬投影。 [照片來源與授權](ASSET-LICENSES.md)
 
 ### 低解析演講照，讓原本拍到的投影字更清楚
 
