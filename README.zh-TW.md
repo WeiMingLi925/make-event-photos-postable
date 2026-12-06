@@ -43,23 +43,17 @@ AI 助手先挑參照，Python 執行透視、曝光和投影修正，並可另�
 
 [範例資料夾](examples/sample-event)內的[文字議程](examples/sample-event/agenda.txt)用來核對頁面，清楚的 `closer.jpg` 則提供 `wide.jpg` 需要補回的字跡。程式會比對兩張的投影，再讓補入的細節配合遠景投影原有的色調和光線。
 
-<details>
-<summary>坐在角落拍 · 把舞台拉正</summary>
+### 坐在角落拍 · 把舞台拉正
 
 ![從會場角落拍攝，校正舞台透視前後的對照](assets/corner-seat.png)
 
 *舞台線條變得更平，成排的觀眾也保留在畫面中。照片由 Alex Micsik / AGERPRES FOTO 拍攝，OSCE Parliamentary Assembly 提供。 [來源與 CC BY-SA 2.0 授權](ASSET-LICENSES.md)*
 
-</details>
-
-<details>
-<summary>講者在台上 · 拉正投影並改善原有字跡</summary>
+### 講者在台上 · 拉正投影並改善原有字跡
 
 ![講者與投影修正前後的對照，附文字和臉部特寫](assets/author-perspective.jpg)
 
 *原圖 1,477 × 1,108 像素。投影上緣與水平線的夾角由 4.9° 降至 0.3°，局部對比讓原有字跡更容易讀。臉部選區量得的最大方向性拉伸為 3.9%。 [照片來源與使用條款](ASSET-LICENSES.md)*
-
-</details>
 
 ## 快速開始
 

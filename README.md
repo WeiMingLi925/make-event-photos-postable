@@ -43,23 +43,17 @@ The assistant chooses the references. Python applies the perspective, exposure, 
 
 In the [demo folder](examples/sample-event), the [agenda](examples/sample-event/agenda.txt) identifies the page. The sharper `closer.jpg` supplies the strokes reproduced in `wide.jpg`. The script checks the match and adjusts the source to the screen’s original light and color.
 
-<details>
-<summary>From the corner seat · straighten the stage</summary>
+### From the corner seat · straighten the stage
 
 ![A conference hall viewed from the corner, before and after correcting stage perspective](assets/corner-seat.png)
 
 *The stage lines are more level, and the rows of attendees stay in frame. Photo by Alex Micsik / AGERPRES FOTO, via the OSCE Parliamentary Assembly. [Source and CC BY-SA 2.0 terms](ASSET-LICENSES.md)*
 
-</details>
-
-<details>
-<summary>Onstage speaker · correct the screen and bring out the original lettering</summary>
+### Onstage speaker · correct the screen and bring out the original lettering
 
 ![A speaker beside a projected slide before and after correction, with close-ups of the letters and face](assets/author-perspective.jpg)
 
 *On the 1,477 × 1,108 source, the screen’s top edge goes from 4.9° to 0.3° off level. Local contrast brings out the recorded letters. Maximum sampled directional stretch in the marked face region is 3.9%. [Photo credit and terms](ASSET-LICENSES.md)*
-
-</details>
 
 ## Quick start
 
