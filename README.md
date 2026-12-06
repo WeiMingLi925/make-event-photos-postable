@@ -2,7 +2,7 @@
 
 [繁體中文](README.zh-TW.md) · [Usage guide](docs/usage.md) · [MIT License](LICENSE)
 
-![Make Event Photos Postable. A nervous coworker hands over his event photos. The marketing lead points to a tilted projection and a dark speaker and says, “We can’t post this.”](assets/readme-cover.jpg)
+[![Make Event Photos Postable. A nervous coworker hands over his event photos. The marketing lead points to a tilted projection and a dark speaker and says, “We can’t post this.”](assets/readme-cover.jpg)](https://youtu.be/w0cP7EA_e7A)
 
 > The guy with the iPhone said, “I got it.” The press release goes out in an hour.
 
@@ -14,7 +14,7 @@ An AI Skill for rescuing event photos. Give it the folder your team brought back
 
 Recover slide text from a closer photo, straighten a corner shot, and limit facial distortion during perspective correction.
 
-[**Download the video with sound (MP4)**](assets/make-event-photos-postable-promo.mp4?raw=true) · English narration and captions · [Media credits](ASSET-LICENSES.md)
+[**Watch on YouTube**](https://youtu.be/w0cP7EA_e7A) · [Download MP4](assets/make-event-photos-postable-promo.mp4?raw=true) · English narration and captions · [Media credits](ASSET-LICENSES.md)
 
 *Silent preview*
 
