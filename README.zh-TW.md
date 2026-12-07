@@ -1,84 +1,87 @@
 # Make Event Photos Postable
 
-[English](README.md) · [使用指南](docs/usage.md#繁體中文) · [MIT 授權](LICENSE)
+[English](README.md) · [下載 ZIP](https://github.com/WeiMingLi925/make-event-photos-postable/archive/refs/heads/main.zip) · [使用指南](docs/usage.md#繁體中文)
 
-![Make Event Photos Postable。同事拿著手機回來交照片，行銷同事指著歪掉的投影和太暗的講者說「這不能發」。漫畫下方展示實跑成果，投影上緣由偏離水平 4.9 度降至 0.3 度。](assets/readme-cover-proof.jpg)
+> 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，回來的照片投影歪了，講者又太暗。
 
-> 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，照片裡投影歪了，講者又太暗。
+**把已經拍回來的活動照救到能發。** 把整個活動資料夾交給 AI 助手。它可以從同場照片找出拍得更清楚的同一頁，用議程核對文字，再執行內附的 Python 工具，修好要交付的照片。
 
-這個 AI Skill 專門救活動照。把同事拍回來的整個資料夾交給它。它會讀投影上的字，對照你放進去的議程或簡報，再從同場照片裡找同一頁拍得更清楚的畫面。把講者提亮、投影拉正，整理成新聞稿和社群可以用的照片。
+[**交給 AI 助手**](#交給-ai-助手) · [**看實跑前後對照**](#實跑範例) · [**直接用 Python**](#快速開始) · [**看 25 秒示範**](#25-秒看活動照怎麼救)
 
-[**交給 AI 助手**](#交給-ai-助手) · [**試跑示範**](#快速開始) · [**查看前後對照**](#實跑範例)
-
-## 25 秒看活動照怎麼救
-
-用同場近照補回投影字、把角落側拍拉正，校正透視時也能限制講者臉部變形。
-
-[![投影補字和兩組透視修正的動圖。點擊前往 YouTube 看完整版。](assets/readme-preview.gif)](https://youtu.be/w0cP7EA_e7A)
-
-[**▶ 到 YouTube 看有聲版**](https://youtu.be/w0cP7EA_e7A) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
+![Make Event Photos Postable 職場漫畫。同事交回投影歪掉、講者太暗的活動照。漫畫下方是模擬投影的實跑前後對照，程式用同場近照把糊掉的 Workshop agenda 和議程內容補回遠景。](assets/readme-cover-proof.jpg)
 
 ## 交給 AI 助手
 
-可以用 **Gemini CLI**、**千問 Qwen Code**、**Claude Code**、**Codex**，或其他能讀專案資料夾、看照片並執行 Python 的助手。這些助手都讀同一份 [SKILL.md](SKILL.md)。
-
-**也可以直接用 Python。** 批次修圖或套用已準備好的修圖設定，請見[命令列快速開始](#快速開始)。安裝後可在本機修圖，無須 AI 帳戶或 API Key。
-
-1. 在 GitHub 按 **Code → Download ZIP**，下載後解壓縮。
-2. 用你的助手開啟解壓後的專案，或在該資料夾啟動助手的終端機版本。讓助手存取活動照片，以及你想讓它對照的議程或簡報。[查看各助手的開啟方式](docs/usage.md#ai-助手相容性)。
-3. 把下面這段話貼到對話。
+1. [下載 ZIP 並解壓縮](https://github.com/WeiMingLi925/make-event-photos-postable/archive/refs/heads/main.zip)。
+2. 用能**讀檔、看照片、執行 Python** 的助手開啟專案。在專案內建一個 `event-photos/` 資料夾，放入同場照片的副本和想核對的議程或簡報。若是 iPhone 的 HEIC 照片，先匯出成靜態 JPEG。 [助手設定指南](docs/usage.md#ai-助手相容性)
+3. 貼上下面這段。
 
 ```text
-請先讀這個專案的 SKILL.md，照裡面的方式修我活動資料夾的照片。
-對照其他照片、議程或簡報，確認投影幕上原本寫的是什麼。
-請執行內附的 Python 修圖程式，保留我的原圖。
-給我一個 ZIP，包含新聞稿主圖、現場全景和適合的社群裁切。
-請告訴我哪些檔案用來核對投影片，哪些提供了修復用的像素。
+請讀 SKILL.md，幫我救 event-photos/ 裡的照片。
+比對同場照片、議程和簡報，找出適合的參考檔案。
+執行內附的 Python 工具，把成品存到另一個資料夾。
+請給我一個 ZIP，包含新聞稿主圖、現場全景、適合的社群裁切
+和選圖清單。列出哪些檔案用來核對文字，哪些提供投影上的字跡。
+保留我的原圖，並標出發文前需要人工確認的地方。
 ```
 
-你也可以指定要發在 LinkedIn 或 Instagram。第一次用某個助手，或是用網頁版時，建議[先跑內附示範](docs/usage.md#先確認助手能跑)。你也可以[直接用 Python 跑示範](#快速開始)。
+你可以指定要發新聞稿、LinkedIn、Facebook、Instagram、Threads 或 X，讓助手依用途挑照片和裁切。
 
-## 同一個資料夾怎麼幫照片互相補救
+工作流程寫在 [SKILL.md](SKILL.md)。設定指南涵蓋 Gemini CLI、千問 Qwen Code、Claude Code 和 Codex。第一次用某個助手或使用網頁版時，可[先跑內附示範](docs/usage.md#先確認助手能跑)。
 
-| 放進去的素材 | 用途 |
+## 為什麼要給整個資料夾
+
+| 資料 | 能幫上什麼忙 |
 | --- | --- |
-| 同一場活動的照片 | 比對講者、光線、投影角度和看得見的字。 |
-| 議程、筆記或簡報 | 核對場次、文字和投影片版本。 |
-| 拍得更清楚的同頁照片或原頁匯出檔 | 確認頁面相符之後，用來補回投影細節。 |
+| 遠景照片 | 保留講者、觀眾和完整的活動現場。 |
+| 議程、筆記或簡報 | 核對照片裡的標題、字句和頁面版本。 |
+| 同頁拍得更清楚的近照，或原始投影片匯出檔 | 提供修復投影細節需要的像素。 |
 
-AI 助手先挑參照，Python 執行透視、曝光和投影修正，並可另外標記講者臉部來限制變形。選圖清單會列出有做投影片合成的照片及其來源。
+AI 助手先找參照、整理修圖設定。Python 依設定修圖，使用同場近照前會檢查兩張投影的畫面是否相符，並輸出獨立成品。選圖清單會記錄每份參照用來核對文字或補入字跡。用於新聞稿或活動記錄時，請檢查成品並標示有合成投影片的照片。
+
+## 25 秒看活動照怎麼救
+
+[![同場近照補字與透視校正的無聲預覽。點擊前往 YouTube 看有聲完整版。](assets/readme-preview.gif)](https://youtu.be/w0cP7EA_e7A)
+
+[**▶ 到 YouTube 看有聲版**](https://youtu.be/w0cP7EA_e7A) · 英文配音與字幕 · [影片素材來源](ASSET-LICENSES.md#繁體中文)
 
 ## 實跑範例
 
-### 遠景投影拍糊了，用同資料夾的近照救回來
+### 投影拍糊了，用同場近照救回來
 
-![對照投影拍糊的遠景、同頁清楚近照與修正成品，並放大標記的標題和前後亮度曲線](assets/same-event-calculation.jpg)
+遠景拍到了整個會場，近照留下了清楚的字跡。[內附範例](examples/sample-event)用一張真實舞台照片，模擬同一頁投影在遠景拍糊、在近照拍清楚的情況。
 
-![同一行 10:00 Hands-on session 在文字議程、近照和修正後的遠景中逐一對照](assets/same-event-folder-evidence.jpg)
+![拍糊的遠景、同頁近照與修正後的遠景，附還原標題的亮度曲線。](assets/same-event-calculation.jpg)
 
-AI 助手用[文字議程](examples/sample-event/agenda.txt)核對 **10:00 Hands-on session** 的時間和寫法。[範例設定檔](examples/event-plan.json)指定 `closer.jpg` 提供照片裡的字跡。Python 驗證投影畫面相符後，把近照對齊投影並融入原有光線，輸出修好的 `wide.jpg`。標題的亮度差幅從 **8 增至 47 階**。這組使用真實舞台照片和模擬投影。 [照片來源與授權](ASSET-LICENSES.md)
+用同一行 **10:00 Hands-on session** 看懂三份檔案怎麼配合。[文字議程](examples/sample-event/agenda.txt)核對時間與寫法，`closer.jpg` 提供拍到的字跡，修好的 `wide.jpg` 把字補回原本的投影位置。[範例設定檔](examples/event-plan.json)記下了參照照片和投影四角。
 
-### 低解析演講照，讓原本拍到的投影字更清楚
+![同一行議程在文字檔、近照和修正後遠景中的對照。](assets/same-event-folder-evidence.jpg)
 
-![低解析演講照的前後對照，投影上標出同一行原有字跡和亮度曲線，並放大講者提亮後的臉部細節](assets/low-resolution-text-calculation.jpg)
+### 低解析照片，救回淡字和太暗的講者
 
-原圖是從拼貼照裁出的 **1,043 × 1,025** 像素照片。程式局部拉開螢幕的對比，加強原本拍到的淡字，並另外提亮講者臉上的陰影。虛線框內同一塊臉部區域，在 0–255 的亮度刻度上平均從 **48 升到 75**。沿著標記的同一行字取樣，亮度差幅從 **38 增至 62 階**。 [照片來源與使用條款](ASSET-LICENSES.md)
+這張從拼貼照裁出的照片只有 **1,043 × 1,025** 像素，保有淡淡的字跡。程式局部拉開投影的對比，再另外提亮講者的陰影。
 
-### 坐在角落拍，舞台也能拉正
+![低解析演講照的實跑前後對照，分別量測投影字跡和講者臉部亮度。](assets/low-resolution-text-calculation.jpg)
 
-![會場舞台的校正前後，標出投影四角、實測角度與同一位前景觀眾](assets/corner-seat-calculation.jpg)
+### 坐在角落拍，把舞台拉正
 
-投影上緣與水平線的夾角從 **8.9° 降到 4.5°**。以相同的 300 像素水平寬度來看，投影上緣的高低差從 **47 降到 23 像素**。前景用同一件外套標出校正後仍在構圖中的觀眾。 [重跑指令](docs/usage.md#校正角落側拍) · [照片來源與 CC BY-SA 2.0 授權](ASSET-LICENSES.md)
+採部分透視校正，投影上緣與水平線的夾角從 **8.9° 降到 4.5°**。前景特寫用同一件外套標出觀眾在校正前後的位置。 [重跑指令](docs/usage.md#校正角落側拍) · [照片來源與 CC BY-SA 2.0 授權](ASSET-LICENSES.md)
+
+![舞台角落側拍的前後對照，標出投影上緣及畫面裡的同一位觀眾。](assets/corner-seat-calculation.jpg)
 
 ### 投影拉正，講者看起來還是本人
 
-![投影校正前後，附指定筆畫放大的亮度曲線、眼鼻嘴對位標記，以及講者腳邊的舞台邊線對照](assets/speaker-calculation.jpg)
+主圖對照投影上緣、最終 JPEG 的標記筆畫，以及講者腳邊的舞台線。
 
-原圖只有 **1,477 × 1,108** 像素。投影上緣與水平線的夾角從 **4.9° 降到 0.3°**。講者腳邊的舞台邊線也從 **3.1° 降到 1.2°**。標記處的筆畫與背景亮度差從 **64 增至 86 階**。兩張臉部特寫維持同倍率，並標出對應的眼、鼻、嘴。臉部區域取五點量測，最大拉伸為 **3.9%**。 [照片來源與使用條款](ASSET-LICENSES.md)
+![演講照實跑前後。投影上緣偏離水平從 4.9° 降至 0.3°，同一筆畫的亮度差從 63.5 增至 79.6 階，腳邊舞台線從 3.1° 降至 1.2°。](assets/speaker-calculation.jpg)
+
+臉部檢查取 `--preserve-face` 設定範圍的四角與中心。表格最後一欄比較各點兩個方向的縮放倍率。 [照片來源與使用條款](ASSET-LICENSES.md)
+
+![臉部前後特寫和五個取樣點。中心附近順時針轉了 1.7°，最大方向性縮放差為 3.89%。](assets/speaker-face-directions.jpg)
 
 ## 快速開始
 
-在專案資料夾執行以下指令。請用標準版 **CPython 3.11–3.14**，並確認你的[作業系統符合套件需求](docs/usage.md#平台相容與離線安裝)。
+使用 **CPython 3.11–3.14**，在解壓縮後的專案資料夾執行下列指令。[確認作業系統與安裝需求](docs/usage.md#平台相容與離線安裝)。
 
 **macOS / Linux**
 
@@ -94,12 +97,12 @@ py -3 scripts/setup_env.py
 .\.venv\Scripts\python.exe scripts/fix_photos.py examples/sample-event --event-plan examples/event-plan.json --output ./demo-output
 ```
 
-打開 `demo-output/wide.jpg`。終端機的 JSON 報告會列出參照圖 `closer.jpg`，並標示為同場投影片合成。重跑時請用新的輸出資料夾。[使用指南](docs/usage.md#命令列範例)有批次修自己的活動照片、使用原始投影片和調整修圖參數的指令。
+打開 `demo-output/wide.jpg`，跟原圖比較投影。終端機印出的 JSON 報告會列出 `status: saved`、`slide_restored: true` 和 `reference_photo: closer.jpg`。重跑時請用新的輸出資料夾。要處理自己的照片，可以看[基礎批次修圖、參照設定與修圖參數](docs/usage.md#命令列範例)。
 
-## 資安與授權
+## 隱私、授權與問題回報
 
-套件安裝完後，Python 工具在本機離線修圖。它會輸出獨立的 sRGB 副本，移除來源 EXIF、GPS 和 XMP。程式與文件由 **WEI-MING LI** 以 MIT 授權。範例照片各自列有來源與使用條款。 [資安政策](SECURITY.md) · [MIT 授權](LICENSE) · [素材來源與使用條款](ASSET-LICENSES.md)
+- **本機修圖。** Python 工具安裝完成後可離線使用，無須 AI 帳戶或 API Key。程式會保留原圖，輸出獨立的 sRGB 副本，移除來源 EXIF、GPS 和 XMP。若交給雲端助手，它讀到的檔案可能會傳給服務商。 [資安與隱私](SECURITY.md#繁體中文)
+- **授權。** **WEI-MING LI** 以 MIT 授權釋出程式和文件。各範例照片、影片與動圖各有使用條款。 [MIT 授權](LICENSE) · [素材來源與使用條款](ASSET-LICENSES.md#繁體中文)
+- **回報。** 遇到可重現的問題，請附作業系統、Python 版本和操作指令或步驟。私人活動照片請留在工作區。 [測試與問題回報](docs/usage.md#測試與問題回報) · [GitHub Issues](https://github.com/WeiMingLi925/make-event-photos-postable/issues)
 
-安裝或修圖遇到問題時，可以提供作業系統、Python 版本，以及能重現問題的指令或步驟。 [測試與問題回報](docs/usage.md#測試與問題回報)
-
-如果它幫你救到一張能發的照片，給專案一顆星，下次活動要趕稿時比較好找。
+如果它幫你救回一張原本發不了的活動照，歡迎點個星星，下次接到照片就找得到。
