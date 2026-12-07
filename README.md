@@ -8,7 +8,7 @@
 
 **Rescue the event photos you already have.** Give an AI assistant the whole event folder. It can find a clearer shot of the same slide, check the wording against the agenda, and use the bundled Python tool to fix the photos you want to publish.
 
-[**Start with an AI assistant**](#use-with-an-ai-assistant) · [**See real before-and-afters**](#examples) · [**Run Python locally**](#quick-start) · [**Watch the 25-second demo**](#see-the-rescue-in-25-seconds)
+[**Start with an AI assistant**](#use-with-an-ai-assistant) · [**See real before-and-afters**](#examples) · [**Run Python locally**](#quick-start) · [**Watch the introduction**](#watch-the-project-introduction)
 
 ![Make Event Photos Postable comic. A coworker hands in an event photo with a tilted projection and a dark speaker. Below the comic, an actual run makes “Workshop agenda” readable again in the blurred wide shot by using a closer photo of the same simulated projection.](assets/readme-cover-proof.jpg)
 
@@ -41,11 +41,11 @@ The workflow is described in [SKILL.md](SKILL.md). The setup guide covers Gemini
 
 The assistant picks references and prepares an edit plan. Python applies it, checks the projected image match before using a second photo, and writes edited copies. The shortlist records which files helped verify wording and which supplied pixels. For documentary use, review the result and label any slide composite you publish.
 
-## See the rescue in 25 seconds
+## Watch the project introduction
 
-[![Silent preview of same-folder slide recovery and perspective correction. Click for the full narrated demo.](assets/readme-preview.gif)](https://youtu.be/w0cP7EA_e7A)
+[![Silent excerpt from the introduction showing how a sharper photo of the same slide recovers blurry text in the wide shot. Click to watch with sound on YouTube.](assets/readme-preview.gif)](https://youtu.be/sBAJ6LQ2f8k)
 
-[**▶ Watch with sound on YouTube**](https://youtu.be/w0cP7EA_e7A) · English narration and captions · [Media credits](ASSET-LICENSES.md)
+[**▶ Watch the full introduction with sound on YouTube**](https://youtu.be/sBAJ6LQ2f8k) · [Preview credits](ASSET-LICENSES.md)
 
 ## Examples
 
