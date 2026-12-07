@@ -1,5 +1,7 @@
 # Make Event Photos Postable
 
+[![Python CI](https://github.com/WeiMingLi925/make-event-photos-postable/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WeiMingLi925/make-event-photos-postable/actions/workflows/ci.yml)
+
 [English](README.md) · [下載 ZIP](https://github.com/WeiMingLi925/make-event-photos-postable/archive/refs/heads/main.zip) · [使用指南](docs/usage.md#繁體中文)
 
 > 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，回來的照片投影歪了，講者又太暗。

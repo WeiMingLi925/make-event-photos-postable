@@ -1,5 +1,7 @@
 # Make Event Photos Postable
 
+[![Python CI](https://github.com/WeiMingLi925/make-event-photos-postable/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WeiMingLi925/make-event-photos-postable/actions/workflows/ci.yml)
+
 [繁體中文](README.zh-TW.md) · [Download ZIP](https://github.com/WeiMingLi925/make-event-photos-postable/archive/refs/heads/main.zip) · [Usage guide](docs/usage.md)
 
 > The guy with the iPhone said, “I got it.” The press release goes out in an hour.

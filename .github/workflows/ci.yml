@@ -1,0 +1,60 @@
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned dependencies
+        run: python scripts/setup_env.py
+
+      - name: Run unit tests
+        run: .venv/bin/python -m unittest discover -s tests
+
+      - name: Run and verify the same-event demo
+        shell: bash
+        run: |
+          demo="$(mktemp -d)"
+          .venv/bin/python scripts/fix_photos.py examples/sample-event \
+            --event-plan examples/event-plan.json --output "$demo/photos" > "$demo/report.json"
+
+          .venv/bin/python - "$demo" <<'PYTHON'
+          import json
+          from pathlib import Path
+          import sys
+
+          from PIL import Image
+
+          demo = Path(sys.argv[1])
+          report = json.loads((demo / "report.json").read_text(encoding="utf-8"))
+          wide = next(entry for entry in report if Path(entry["file"]).name == "wide.jpg")
+          assert wide["status"] == "saved", wide
+          assert wide["slide_restored"] is True, wide
+          assert wide["reference_photo"] == "closer.jpg", wide
+          assert wide["source_edit"] == "same-event slide composite", wide
+
+          with Image.open(demo / "photos" / "wide.jpg") as result:
+              assert result.format == "JPEG", result.format
+              result.load()
+
+          print("Verified the saved wide shot and its same-event reference.")
+          PYTHON
