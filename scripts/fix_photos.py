@@ -115,7 +115,7 @@ def straighten_angle(rgb):
         if abs(angle) <= 6:
             candidates.append((angle, (int(y1) + int(y2)) / 2))
     if len(candidates) < 3:
-        return 0.0, f"only {len(candidates)} near-horizontal lines found; 3 are needed"
+        return 0.0, f"near-horizontal lines found: {len(candidates)}; 3 are needed"
     angles, rows = np.asarray(candidates).T
     angle = float(np.median(angles))
     agree = np.abs(angles - angle) <= 0.45
@@ -709,7 +709,7 @@ def correct(rgb, options, detector, batch_midpoint, slide=None, from_reference=F
     height, width = rgb.shape[:2]
     clipping = [{
         "region": kind,
-        "box_percent": [round(100 * value / size, 1)
+        "box_percent": [round(float(100 * value / size), 1)
                         for value, size in zip(box, (width, height, width, height))],
         "clipped_before_percent": clipped_percent(rgb, box),
         "clipped_after_percent": clipped_percent(corrected, box),
