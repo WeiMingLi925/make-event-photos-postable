@@ -32,6 +32,9 @@ MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_PIXELS = 32_000_000
 MAX_ICC_BYTES = 1024 * 1024
 MAX_FACE_STRETCH = 0.04
+CLIPPED_LEVEL = 250
+HIGHLIGHT_CEILING = 0.97
+MAX_CAST_EASE = 0.12
 MAX_PLAN_BYTES = 1024 * 1024
 MAX_REPEATED_REGIONS = 32
 SAVE_OPTIONS = {"JPEG": {"quality": 95, "subsampling": 0}, "WEBP": {"quality": 95}}
@@ -102,8 +105,8 @@ def straighten_angle(rgb):
     height, width = gray.shape
     lines = cv2.HoughLinesP(edges, 1, np.pi / 360, threshold=45,
                             minLineLength=max(30, width // 4), maxLineGap=12)
-    if lines is None:
-        return 0.0
+    if lines is None or not len(lines):
+        return 0.0, "no long straight lines found"
     candidates = []
     for x1, y1, x2, y2 in np.asarray(lines).reshape(-1, 4):
         if x2 < x1:
@@ -112,13 +115,19 @@ def straighten_angle(rgb):
         if abs(angle) <= 6:
             candidates.append((angle, (int(y1) + int(y2)) / 2))
     if len(candidates) < 3:
-        return 0.0
+        return 0.0, f"only {len(candidates)} near-horizontal lines found; 3 are needed"
     angles, rows = np.asarray(candidates).T
     angle = float(np.median(angles))
     agree = np.abs(angles - angle) <= 0.45
-    if agree.mean() < 0.75 or np.ptp(rows[agree]) < 0.20 * height:
-        return 0.0
-    return angle if 0.35 <= abs(angle) <= 2.5 else 0.0
+    if agree.mean() < 0.75:
+        return 0.0, f"lines disagree: {agree.mean():.0%} share one angle; 75% is needed"
+    if np.ptp(rows[agree]) < 0.20 * height:
+        return 0.0, "agreeing lines sit in one narrow band of the frame"
+    if abs(angle) < 0.35:
+        return 0.0, f"already level: measured tilt {angle:.2f} degrees is under 0.35"
+    if abs(angle) > 2.5:
+        return 0.0, f"measured tilt {angle:.2f} degrees is over the 2.5 degree automatic limit"
+    return angle, "straightened along near-horizontal lines"
 
 
 def rotate_crop(rgb, angle):
@@ -316,13 +325,49 @@ def rectangle_corners(rectangle):
     return (left, top), (right, top), (right, bottom), (left, bottom)
 
 
-def lift_subject(luma, subject, strength):
+def subject_weight(shape):
+    y = np.linspace(-1, 1, shape[0], dtype=np.float32)[:, None]
+    x = np.linspace(-1, 1, shape[1], dtype=np.float32)
+    return np.clip(1 - x * x - y * y, 0, 1)
+
+
+def lift_subject(luma, subject, strength, peak=None):
     left, top, right, bottom = region_pixels(subject, luma.shape)
     patch = luma[top:bottom, left:right]
-    y = np.linspace(-1, 1, patch.shape[0], dtype=np.float32)[:, None]
-    x = np.linspace(-1, 1, patch.shape[1], dtype=np.float32)
-    weight = np.clip(1 - x * x - y * y, 0, 1)
-    patch += 1.6 * strength * weight * patch * (1 - patch) ** 3
+    lift = 1.6 * strength * subject_weight(patch.shape) * patch * (1 - patch) ** 3
+    if peak is not None:
+        # A luma lift raises every RGB channel equally, so the brightest channel sets the headroom.
+        lift = np.minimum(lift, np.clip(HIGHLIGHT_CEILING - peak, 0, None))
+    patch += lift
+
+
+def colored_light_share(patch):
+    """Share of pixels where colored light has pushed one channel to its limit."""
+    pixels = patch.astype(np.int16)
+    spread = pixels.max(axis=2) - pixels.min(axis=2)
+    return float(((pixels.max(axis=2) >= CLIPPED_LEVEL) & (spread > 64)).mean())
+
+
+def ease_subject_cast(channels, subject, share, strength):
+    """Pull chroma slightly toward neutral where colored stage light has clipped the subject."""
+    amount = MAX_CAST_EASE * min(1.0, strength) * float(np.clip((share - 0.03) / 0.12, 0, 1))
+    if amount <= 0:
+        return 0.0
+    left, top, right, bottom = region_pixels(subject, channels.shape)
+    scale = 1 - amount * subject_weight((bottom - top, right - left))
+    for channel in (1, 2):
+        chroma = channels[top:bottom, left:right, channel].astype(np.float32)
+        channels[top:bottom, left:right, channel] = np.clip(
+            np.rint(128 + (chroma - 128) * scale), 0, 255).astype(np.uint8)
+    return amount
+
+
+def clipped_percent(rgb, box):
+    left, top, right, bottom = box
+    patch = rgb[top:bottom, left:right]
+    if not patch.size:
+        return 0.0
+    return round(float((patch.max(axis=2) >= CLIPPED_LEVEL).mean()) * 100, 1)
 
 
 def outline_has_crossings(points):
@@ -602,11 +647,17 @@ def restore_slide(rgb, photographed, slide, quad, visible_screen, protected, str
 
 def correct(rgb, options, detector, batch_midpoint, slide=None, from_reference=False):
     angle = 0.0
-    if (not options.no_straighten and not options.screen and
-            options.subject is None and options.perspective is None and slide is None and not options.protect):
-        angle = straighten_angle(rgb)
+    if options.no_straighten:
+        rotation_reason = "automatic straightening was turned off"
+    elif (options.screen or options.subject is not None or options.perspective is not None
+          or slide is not None or options.protect):
+        rotation_reason = "skipped so marked regions keep their coordinates"
+    else:
+        angle, rotation_reason = straighten_angle(rgb)
         if angle:
             rgb, angle = rotate_crop(rgb, angle)
+            if not angle:
+                rotation_reason = "rotating would crop more than 7% of the frame"
     sample = thumbnail(rgb, 512)
     gray = cv2.cvtColor(sample, cv2.COLOR_RGB2GRAY)
     midpoint, highlight = np.percentile(gray, [50, 99]) / 255
@@ -620,25 +671,56 @@ def correct(rgb, options, detector, batch_midpoint, slide=None, from_reference=F
     balanced = np.dstack([colors[rgb[:, :, c], c] for c in range(3)])
     channels = cv2.cvtColor(balanced, cv2.COLOR_RGB2YCrCb)
     luma = channels[:, :, 0].astype(np.float32) / 255
+    subject_box = None if options.subject is None else region_pixels(options.subject, rgb.shape)
+    if subject_box is not None:
+        left, top, right, bottom = subject_box
+        before_lift = luma[top:bottom, left:right].copy()
+        subject_peak = balanced[top:bottom, left:right].max(axis=2).astype(np.float32) / 255
+        cast_share = colored_light_share(balanced[top:bottom, left:right])
     if highlight < 0.36:
         strength *= 0.5
     luma += strength * luma * (1 - luma) ** 2
     faces = find_faces(rgb, detector) if detector is not None and options.subject is None else ()
     luma, lifted = lift_faces(luma, faces)
-    if options.subject is not None:
-        lift_subject(luma, options.subject, options.subject_strength)
+    cast_eased = 0.0
+    if subject_box is not None:
+        left, top, right, bottom = subject_box
+        patch = luma[top:bottom, left:right]
+        headroom = np.clip(HIGHLIGHT_CEILING - subject_peak, 0, None)
+        lift_subject(luma, options.subject, options.subject_strength, subject_peak + patch - before_lift)
+        # The whole-photo lift can also clip a colored channel, so hold the subject to its headroom.
+        y = np.abs(np.linspace(-1, 1, patch.shape[0], dtype=np.float32))[:, None]
+        x = np.abs(np.linspace(-1, 1, patch.shape[1], dtype=np.float32))
+        inside = np.clip(16 * (1 - np.maximum(x, y)), 0, 1)
+        patch -= inside * np.clip(patch - before_lift - headroom, 0, None)
     channels[:, :, 0] = np.clip(np.rint(luma * 255), 0, 255).astype(np.uint8)
+    if subject_box is not None:
+        cast_eased = ease_subject_cast(channels, options.subject, cast_share, options.subject_strength)
     if midpoint < 0.42:
         for channel in (1, 2):
             chroma = channels[:, :, channel]
             blurred = cv2.GaussianBlur(chroma, (5, 5), 0.9)
             channels[:, :, channel] = cv2.addWeighted(chroma, 0.65, blurred, 0.35, 0)
     corrected = cv2.cvtColor(channels, cv2.COLOR_YCrCb2RGB)
+    checks = [("face", (x + w // 4, y + h // 4, x + 3 * w // 4, y + 3 * h // 4)) for x, y, w, h in faces]
+    checks.extend(("preserve_face", region_pixels(region, rgb.shape)) for region in options.preserve_face)
+    if subject_box is not None:
+        checks.append(("subject", subject_box))
+    height, width = rgb.shape[:2]
+    clipping = [{
+        "region": kind,
+        "box_percent": [round(100 * value / size, 1)
+                        for value, size in zip(box, (width, height, width, height))],
+        "clipped_before_percent": clipped_percent(rgb, box),
+        "clipped_after_percent": clipped_percent(corrected, box),
+    } for kind, box in checks]
+    details = {"rotation_reason": rotation_reason, "highlight_clipping": clipping,
+               "subject_cast_eased": round(cast_eased, 3)}
     protected = [(x, y, x + w, y + h) for x, y, w, h in faces]
     protected.extend(region_pixels(region, rgb.shape)
                      for region in [*options.protect, *options.preserve_face])
-    if options.subject is not None:
-        protected.append(region_pixels(options.subject, rgb.shape))
+    if subject_box is not None:
+        protected.append(subject_box)
     glare_adjusted = False
     for outline, white in zip(options.screen, options.screen_white):
         if white is not None or options.screen_text or options.screen_glare:
@@ -667,7 +749,7 @@ def correct(rgb, options, detector, batch_midpoint, slide=None, from_reference=F
                 keep_points.extend(visible.reshape(-1, 2))
         corrected, applied_strength, stretch = correct_perspective(
             corrected, options.perspective, options.perspective_strength, keep_points, options.preserve_face)
-    return corrected, angle, lifted, glare_adjusted, applied_strength, stretch
+    return corrected, angle, lifted, glare_adjusted, applied_strength, stretch, details
 
 
 def save_photo(path, rgb):
@@ -991,16 +1073,24 @@ def main():
                 result["reference_rejected"] = str(error)
                 slide = None
                 correction = correct(original, options, local_detector, midpoint)
-            fixed, angle, lifted, glare_adjusted, applied_strength, stretch = correction
+            fixed, angle, lifted, glare_adjusted, applied_strength, stretch, details = correction
             save_photo(destination, fixed)
             result.update(status="saved", output=str(destination),
-                          rotation_degrees=round(angle, 2), faces_lightened=lifted,
+                          rotation_degrees=round(angle, 2), rotation_reason=details["rotation_reason"],
+                          faces_lightened=lifted,
                           subject_adjusted=options.subject is not None,
                           screen_balanced=any(options.screen_white),
                           screen_text_enhanced=bool(options.screen_text),
                           screen_glare_adjusted=glare_adjusted,
                           slide_restored=slide is not None,
                           perspective_corrected=options.perspective is not None)
+            if details["highlight_clipping"]:
+                result["highlight_clipping"] = details["highlight_clipping"]
+                if any(entry["clipped_after_percent"] > entry["clipped_before_percent"] + 1
+                       for entry in details["highlight_clipping"]):
+                    result["highlight_warning"] = "a face or subject has more clipped highlights than the original"
+            if details["subject_cast_eased"]:
+                result["subject_cast_eased"] = details["subject_cast_eased"]
             if reference is not None and slide is not None:
                 result["source_edit"] = "same-event slide composite"
             elif slide is not None:
