@@ -126,6 +126,7 @@ The stage gets a partial perspective correction. [See the comparison](../assets/
 | Faint strokes, a color cast, or near-white highlights | Outline the screen with `--screen`. Use `--screen-text` for existing strokes, `--screen-white` with a known neutral patch, or `--screen-glare` for surviving highlight detail. |
 | Tilted screen and a speaker near the edge | Mark the screen corners with `--perspective`, the speaker’s body with `--protect`, and the face with `--preserve-face`. |
 | The same page is clearer in another file | Supply a verified sibling `reference` in the event plan or an exact `--slide` export. Preserve uncertain wording and label the composite. |
+| Crops for a press release and social posts | Add `--crops`, with `--crop-focus` around the people to keep whole and `--crop-keep` around a sign to include when it fits. In an event plan use `crop_focus` and `crop_keep` per photo. |
 
 Report a slide composite in the caption or pick list for documentary use.
 
@@ -137,6 +138,18 @@ The JSON report also explains each result:
 | `highlight_clipping` | For each detected face, `--preserve-face` box, and `--subject` box: the share of pixels with a channel at its limit, before and after. |
 | `highlight_warning` | Present when an edit added more than one point of clipping to a face or subject. |
 | `subject_cast_eased` | How far chroma was pulled toward neutral inside `--subject`, from 0 to 0.12. Present only under clipped colored light. |
+| `crops` | With `--crops`: each saved crop with its pixel box, delivered size, scale, whether `crop_keep` was included, and any warnings. |
+
+With `--crops`, every corrected photo also gets four files in `crops/` and the output folder gets a `picklist.md`:
+
+| File suffix | Shape and size | Use |
+| --- | --- | --- |
+| `_press_3x2` | 3:2, cropped pixels as they are | Press release, website |
+| `_portrait_4x5` | 4:5, 1080×1350 | Instagram, Facebook, Threads, LinkedIn portrait post |
+| `_square_1x1` | 1:1, 1080×1080 | Square post on any channel |
+| `_link_1.91x1` | 1.91:1, 1200×628 | LinkedIn or Facebook landscape post, link preview |
+
+Each crop keeps `crop_focus` whole with a small margin. `crop_keep` is included only while the people still fill at least half the frame. A crop that would need more than a 1.25× enlargement stays at its cropped size and carries a warning. Without `crop_focus` the crop is centered and the report says so.
 
 ## Tests and reporting
 
@@ -277,6 +290,7 @@ examples/sample-event 裡的 wide.jpg 和 closer.jpg，告訴我近照上的標�
 | 字太淡、投影偏色或亮部接近白色 | 先用 `--screen` 圈出投影。用 `--screen-text` 加強原有筆畫、用 `--screen-white` 取已知中性色，或用 `--screen-glare` 拉開仍保留的亮部層次。 |
 | 投影幕歪，講者又靠近邊緣 | 用 `--perspective` 標投影幕四角、`--protect` 標講者全身，再用 `--preserve-face` 限制臉部比例變化。 |
 | 同一頁在其他檔案比較清楚 | 活動設定檔可填已確認的同場 `reference`，也可用 `--slide` 提供同頁匯出檔。辨識不清的字保留原狀，有合成的成品要標記來源。 |
+| 要新聞稿和社群用的裁切 | 加 `--crops`，用 `--crop-focus` 框出要完整留在畫面裡的人，用 `--crop-keep` 框出放得下就帶到的看板或獎名。活動設定檔裡每張照片用 `crop_focus` 和 `crop_keep`。 |
 
 用於紀錄或新聞稿時，請在圖說或選圖清單標明投影片合成。
 
@@ -288,6 +302,18 @@ JSON 報告也會說明每張照片的處理結果：
 | `highlight_clipping` | 每張偵測到的臉、`--preserve-face` 臉框和 `--subject` 範圍，修前與修後有色版爆掉的像素比例。 |
 | `highlight_warning` | 修圖讓臉或主角的過曝比例增加超過 1 個百分點時出現。 |
 | `subject_cast_eased` | `--subject` 範圍內彩度往中性收的幅度，0 到 0.12。只有彩色光造成過曝時才出現。 |
+| `crops` | 使用 `--crops` 時：每個裁切的像素範圍、輸出尺寸、縮放倍率、有沒有帶到 `crop_keep`，以及警告。 |
+
+加上 `--crops` 後，每張修好的照片會在 `crops/` 多存四個檔，輸出資料夾也會有一份 `picklist.md`：
+
+| 檔名後綴 | 比例與尺寸 | 用途 |
+| --- | --- | --- |
+| `_press_3x2` | 3:2，維持裁切後的像素 | 新聞稿、官網 |
+| `_portrait_4x5` | 4:5，1080×1350 | Instagram、Facebook、Threads、LinkedIn 直式貼文 |
+| `_square_1x1` | 1:1，1080×1080 | 各平台方形貼文 |
+| `_link_1.91x1` | 1.91:1，1200×628 | LinkedIn、Facebook 橫式貼文與連結預覽 |
+
+每個裁切都會完整保留 `crop_focus` 並留一點邊。`crop_keep` 只有在人物仍占畫面一半以上時才會帶進去。需要放大超過 1.25 倍的裁切會維持原本的像素並附上警告。沒給 `crop_focus` 時是置中裁切，報告會提醒。
 
 ### 測試與問題回報
 
