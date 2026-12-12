@@ -35,6 +35,15 @@ MAX_FACE_STRETCH = 0.04
 CLIPPED_LEVEL = 250
 HIGHLIGHT_CEILING = 0.97
 MAX_CAST_EASE = 0.12
+CROP_MARGIN = 0.06
+MAX_CROP_UPSCALE = 1.25
+# name, aspect ratio, delivered size (None keeps the cropped pixels), intended use
+CROPS = (
+    ("press_3x2", 3 / 2, None, "Press release, website"),
+    ("portrait_4x5", 4 / 5, (1080, 1350), "Instagram, Facebook, Threads, LinkedIn portrait post"),
+    ("square_1x1", 1.0, (1080, 1080), "Square post on any channel"),
+    ("link_1.91x1", 1.91, (1200, 628), "LinkedIn or Facebook landscape post, link preview"),
+)
 MAX_PLAN_BYTES = 1024 * 1024
 MAX_REPEATED_REGIONS = 32
 SAVE_OPTIONS = {"JPEG": {"quality": 95, "subsampling": 0}, "WEBP": {"quality": 95}}
@@ -650,7 +659,7 @@ def correct(rgb, options, detector, batch_midpoint, slide=None, from_reference=F
     if options.no_straighten:
         rotation_reason = "automatic straightening was turned off"
     elif (options.screen or options.subject is not None or options.perspective is not None
-          or slide is not None or options.protect):
+          or slide is not None or options.protect or options.crop_focus is not None):
         rotation_reason = "skipped so marked regions keep their coordinates"
     else:
         angle, rotation_reason = straighten_angle(rgb)
@@ -752,6 +761,121 @@ def correct(rgb, options, detector, batch_midpoint, slide=None, from_reference=F
     return corrected, angle, lifted, glare_adjusted, applied_strength, stretch, details
 
 
+def crop_window(width, height, ratio, focus=None, keep=None):
+    """Return (left, top, right, bottom), whether focus fits, and whether keep was included."""
+    full_w = min(width, height * ratio)
+    full_h = full_w / ratio
+    if focus is None:
+        left, top = (width - full_w) / 2, (height - full_h) / 2
+        return (round(left), round(top), round(left + full_w), round(top + full_h)), True, None
+
+    def spans(box):
+        x0, y0, x1, y1 = box
+        return (x0 * width / 100, x1 * width / 100), (y0 * height / 100, y1 * height / 100)
+
+    def padded(span, limit):
+        margin = CROP_MARGIN * (span[1] - span[0])
+        return max(0.0, span[0] - margin), min(float(limit), span[1] + margin)
+
+    def size_for(need_x, need_y):
+        return min(full_w, max(need_x[1] - need_x[0], (need_y[1] - need_y[0]) * ratio))
+
+    focus_x, focus_y = spans(focus)
+    need_x, need_y = padded(focus_x, width), padded(focus_y, height)
+    focus_fits = need_x[1] - need_x[0] <= full_w and need_y[1] - need_y[0] <= full_h
+    keep_included = None
+    if keep is not None:
+        keep_x, keep_y = spans(keep)
+        both_x = padded((min(focus_x[0], keep_x[0]), max(focus_x[1], keep_x[1])), width)
+        both_y = padded((min(focus_y[0], keep_y[0]), max(focus_y[1], keep_y[1])), height)
+        crop_w = size_for(both_x, both_y)
+        # Keep the extra region only while the people still fill at least half the frame one way.
+        keep_included = (both_x[1] - both_x[0] <= full_w and both_y[1] - both_y[0] <= full_h
+                         and max((focus_x[1] - focus_x[0]) / crop_w,
+                                 (focus_y[1] - focus_y[0]) * ratio / crop_w) >= 0.5)
+        if keep_included:
+            need_x, need_y = both_x, both_y
+    crop_w = size_for(need_x, need_y)
+    crop_h = crop_w / ratio
+
+    def place(center, need, size, limit):
+        start = center - size / 2
+        if need[1] - need[0] <= size:
+            start = min(max(start, need[1] - size), need[0])
+        return min(max(start, 0), limit - size)
+
+    left = place(sum(focus_x) / 2, need_x, crop_w, width)
+    top = place(sum(focus_y) / 2, need_y, crop_h, height)
+    return (round(left), round(top), round(left + crop_w), round(top + crop_h)), focus_fits, keep_included
+
+
+def save_crops(folder, source, rgb, options):
+    """Save the fixed channel crops of one corrected photo and describe each one."""
+    entries = []
+    height, width = rgb.shape[:2]
+    for name, ratio, target, use in CROPS:
+        box, focus_fits, keep_fits = crop_window(width, height, ratio, options.crop_focus, options.crop_keep)
+        left, top, right, bottom = box
+        piece = rgb[top:bottom, left:right]
+        entry = {"name": name, "use": use, "box_pixels": list(box)}
+        warnings = []
+        if target is not None:
+            scale = target[0] / piece.shape[1]
+            if scale <= MAX_CROP_UPSCALE:
+                method = cv2.INTER_AREA if scale < 1 else cv2.INTER_LANCZOS4
+                piece = cv2.resize(piece, target, interpolation=method)
+                entry["scale"] = round(scale, 3)
+            else:
+                warnings.append(f"kept at {piece.shape[1]}x{piece.shape[0]}: the {target[0]}x{target[1]} "
+                                f"delivery size would need a {scale:.2f}x enlargement")
+        entry["size"] = [int(piece.shape[1]), int(piece.shape[0])]
+        if options.crop_focus is None:
+            warnings.append("centered crop: no crop_focus was given, so check that nobody is cut")
+        elif not focus_fits:
+            warnings.append("crop_focus does not fit this shape and is cut")
+        if keep_fits is not None:
+            entry["keep_included"] = bool(keep_fits)
+            if not keep_fits:
+                warnings.append("crop_keep was left out: including it would cut crop_focus or shrink "
+                                "the people below half the frame")
+        if warnings:
+            entry["warnings"] = warnings
+        path = folder / f"{source.stem}_{name}{source.suffix}"
+        if path.exists():
+            entry.update(status="skipped", reason=f"output already exists: {path}")
+        else:
+            save_photo(path, np.ascontiguousarray(piece))
+            entry.update(status="saved", file=str(path))
+        entries.append(entry)
+    return entries
+
+
+def write_pick_list(path, results):
+    """List every delivered file with its use, size, and composite status."""
+    lines = ["# Pick list", "",
+             "Review each crop before posting. Label composites in captions for documentary use.", "",
+             "| File | Use | Size | Composite | Check |", "| --- | --- | --- | --- | --- |"]
+    for result in results:
+        if result["status"] != "saved":
+            continue
+        composite = result.get("source_edit", "no")
+        checks = []
+        if "highlight_warning" in result:
+            checks.append(result["highlight_warning"])
+        lines.append(f"| {Path(result['output']).name} | Corrected master | | {composite} | {'; '.join(checks)} |")
+        for crop in result.get("crops", ()):
+            if crop["status"] != "saved":
+                continue
+            width, height = crop["size"]
+            lines.append(f"| crops/{Path(crop['file']).name} | {crop['use']} | {width}x{height} | {composite} | "
+                         f"{'; '.join(crop.get('warnings', ()))} |")
+    try:
+        with open(path, "x", encoding="utf-8", opener=open_regular_file) as file:
+            file.write("\n".join(lines) + "\n")
+    except FileExistsError:
+        print(f"Pick list already exists and was left unchanged: {path}", file=sys.stderr)
+
+
 def save_photo(path, rgb):
     file_format = FORMATS[path.suffix.lower()]
     data = io.BytesIO()
@@ -827,7 +951,13 @@ def validate_options(parser, args, from_reference=False):
         args.screen_text = 0.55 if args.screen and not has_slide else 0.0
     if not 0 <= args.screen_text <= 1:
         parser.error("--screen-text must be between 0 and 1")
-    regions = [("--subject", args.subject)]
+    if args.crop_keep is not None and args.crop_focus is None:
+        parser.error("--crop-keep requires --crop-focus")
+    if args.crop_focus is not None and args.perspective is not None:
+        parser.error("--crop-focus cannot be combined with --perspective; crop the corrected photo in a second run")
+    if args.crop_focus is not None:
+        args.crops = True
+    regions = [("--subject", args.subject), ("--crop-focus", args.crop_focus), ("--crop-keep", args.crop_keep)]
     regions.extend(("--screen-white", rectangle) for rectangle in args.screen_white)
     regions.extend(("--protect", rectangle) for rectangle in args.protect)
     regions.extend(("--preserve-face", rectangle) for rectangle in args.preserve_face)
@@ -884,9 +1014,9 @@ def read_event_plan(path, originals):
 def event_job(base, filename, recipe, originals):
     if not isinstance(recipe, dict):
         raise ValueError("photo settings must be a JSON object")
-    flags = {"keep_color", "no_faces", "no_straighten"}
+    flags = {"keep_color", "no_faces", "no_straighten", "crops"}
     amounts = {"shadow_lift", "subject_strength", "screen_text", "screen_glare", "perspective_strength"}
-    regions = {"subject": 4, "perspective": 8}
+    regions = {"subject": 4, "perspective": 8, "crop_focus": 4, "crop_keep": 4}
     repeated = {"protect": 4, "screen_white": 4, "preserve_face": 4, "screen": None}
     job = copy(base)
     for name, value in recipe.items():
@@ -959,6 +1089,12 @@ def main():
                         help="perspective correction amount above 0 and up to 1 (default 0.65)")
     parser.add_argument("--preserve-face", type=float, nargs=4, metavar="PCT", action="append", default=[],
                         help="repeatable face box: limit perspective stretch and skip automatic face brightening")
+    parser.add_argument("--crops", action="store_true",
+                        help="also save press, portrait, square, and link crops plus a pick list")
+    parser.add_argument("--crop-focus", type=float, nargs=4, metavar="PCT",
+                        help="one photo: rectangle around the people every crop must keep whole")
+    parser.add_argument("--crop-keep", type=float, nargs=4, metavar="PCT",
+                        help="one photo: rectangle to include in a crop when it fits, such as a sign")
     args = parser.parse_args()
 
     version = re.fullmatch(r"(\d+)\.\d+\.\d+(?:\.post\d+)?", pillow_version)
@@ -973,7 +1109,7 @@ def main():
         if len(args.inputs) != 1 or not args.inputs[0].is_dir():
             parser.error("--event-plan needs one input folder")
         per_photo = ("subject", "subject_strength", "screen_text", "slide", "slide_quad", "slide_strength",
-                     "perspective")
+                     "perspective", "crop_focus", "crop_keep")
         if (any(getattr(args, key) is not None for key in per_photo)
                 or any((args.protect, args.screen, args.screen_white, args.screen_glare, args.preserve_face))
                 or args.perspective_strength != 0.65):
@@ -993,7 +1129,7 @@ def main():
     if not paths:
         parser.error("no JPEG, PNG, or WebP files found")
     if len(paths) != 1 and (args.screen or any(
-            region is not None for region in (args.subject, args.perspective, args.slide))):
+            region is not None for region in (args.subject, args.perspective, args.slide, args.crop_focus))):
         parser.error("region options and slide restoration apply to one input photo at a time")
     if args.output.is_symlink():
         parser.error("output directory must not be a symbolic link")
@@ -1084,6 +1220,10 @@ def main():
                           screen_glare_adjusted=glare_adjusted,
                           slide_restored=slide is not None,
                           perspective_corrected=options.perspective is not None)
+            if options.crops:
+                crops_folder = output / "crops"
+                crops_folder.mkdir(mode=0o700, exist_ok=True)
+                result["crops"] = save_crops(crops_folder, destination, fixed, options)
             if details["highlight_clipping"]:
                 result["highlight_clipping"] = details["highlight_clipping"]
                 if any(entry["clipped_after_percent"] > entry["clipped_before_percent"] + 1
@@ -1104,6 +1244,8 @@ def main():
         except (OSError, ValueError, Image.DecompressionBombError, ImageCms.PyCMSError, cv2.error) as error:
             result.update(status="failed", reason=str(error))
         results.append(result)
+    if any("crops" in result for result in results):
+        write_pick_list(output / "picklist.md", results)
     print(json.dumps(results, indent=2, ensure_ascii=False))
     return int(any(result["status"] == "failed" for result in results))
 

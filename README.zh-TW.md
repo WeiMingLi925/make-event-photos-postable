@@ -27,7 +27,7 @@
 保留我的原圖，並標出發文前需要人工確認的地方。
 ```
 
-你可以指定要發新聞稿、LinkedIn、Facebook、Instagram、Threads 或 X，讓助手依用途挑照片和裁切。
+你可以指定要發新聞稿、LinkedIn、Facebook、Instagram、Threads 或 X，讓助手依用途挑照片和裁切。加上 `--crops`，程式會替每張照片存一組固定裁切（3:2 新聞稿、4:5 直式、1:1 方形、1.91:1 橫式）和一份挑選清單。[裁切規格](docs/usage.md#修圖參數)
 
 工作流程寫在 [SKILL.md](SKILL.md)。設定指南涵蓋 Gemini CLI、千問 Qwen Code、Claude Code 和 Codex。第一次用某個助手或使用網頁版時，可[先跑內附示範](docs/usage.md#先確認助手能跑)。
 

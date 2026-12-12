@@ -27,7 +27,7 @@ shortlist. Name any files used to verify wording or supply slide pixels.
 Keep my originals intact and flag anything I should review before posting.
 ```
 
-Name the outlet if you have one in mind, such as a press release, LinkedIn, Facebook, Instagram, Threads, or X. The assistant selects the strongest photos and prepares crops for the intended use.
+Name the outlet if you have one in mind, such as a press release, LinkedIn, Facebook, Instagram, Threads, or X. The assistant selects the strongest photos and prepares crops for the intended use. With `--crops` the script saves a fixed set for each photo (3:2 press, 4:5 portrait, 1:1 square, 1.91:1 link) and a pick list. [Crop set](docs/usage.md#correction-controls)
 
 The workflow is described in [SKILL.md](SKILL.md). The setup guide covers Gemini CLI, Qwen Code, Claude Code, and Codex. Trying a new assistant or a web chat? [Run the bundled sample first](docs/usage.md#check-your-setup).
 
