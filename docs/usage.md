@@ -120,12 +120,23 @@ The stage gets a partial perspective correction. [See the comparison](../assets/
 | Photo problem | What to try |
 | --- | --- |
 | Dark room or speaker | Use `--shadow-lift` for the frame or `--subject` for the speaker. Match exposure across similar frames under the same lighting. |
+| Speaker under red or colored stage light | `--subject` holds the lift below the brightest channel's limit and eases the cast slightly. Check `highlight_clipping` in the report and lower `--subject-strength` if a `highlight_warning` appears. |
+| One person leans but the floor and screen are level | The camera is straight. Fix it with the crop. `rotation_reason` in the report explains why the photo was left unrotated. |
 | Deliberate stage lighting | Use `--keep-color` to retain the stage colors. |
 | Faint strokes, a color cast, or near-white highlights | Outline the screen with `--screen`. Use `--screen-text` for existing strokes, `--screen-white` with a known neutral patch, or `--screen-glare` for surviving highlight detail. |
 | Tilted screen and a speaker near the edge | Mark the screen corners with `--perspective`, the speaker’s body with `--protect`, and the face with `--preserve-face`. |
 | The same page is clearer in another file | Supply a verified sibling `reference` in the event plan or an exact `--slide` export. Preserve uncertain wording and label the composite. |
 
 Report a slide composite in the caption or pick list for documentary use.
+
+The JSON report also explains each result:
+
+| Field | Meaning |
+| --- | --- |
+| `rotation_reason` | Why the photo was or was not straightened, such as too few near-horizontal lines, lines that disagree, or a tilt already under 0.35°. |
+| `highlight_clipping` | For each detected face, `--preserve-face` box, and `--subject` box: the share of pixels with a channel at its limit, before and after. |
+| `highlight_warning` | Present when an edit added more than one point of clipping to a face or subject. |
+| `subject_cast_eased` | How far chroma was pulled toward neutral inside `--subject`, from 0 to 0.12. Present only under clipped colored light. |
 
 ## Tests and reporting
 
@@ -260,12 +271,23 @@ examples/sample-event 裡的 wide.jpg 和 closer.jpg，告訴我近照上的標�
 | 照片問題 | 使用方式 |
 | --- | --- |
 | 全場或講者太暗 | 用 `--shadow-lift` 提亮全圖，或用 `--subject` 調整講者。光線與構圖相近的照片才一起匹配曝光。 |
+| 講者在紅光或彩色舞台光下 | `--subject` 補光時不會超過最亮色版的上限，並略微減輕色偏。看報告的 `highlight_clipping`；出現 `highlight_warning` 就調低 `--subject-strength`。 |
+| 人站歪，但地板和投影幕是平的 | 相機沒歪，用裁切處理。報告的 `rotation_reason` 會說明為什麼沒有旋轉。 |
 | 要保留舞台燈色 | 用 `--keep-color` 保留舞台原本的色調。 |
 | 字太淡、投影偏色或亮部接近白色 | 先用 `--screen` 圈出投影。用 `--screen-text` 加強原有筆畫、用 `--screen-white` 取已知中性色，或用 `--screen-glare` 拉開仍保留的亮部層次。 |
 | 投影幕歪，講者又靠近邊緣 | 用 `--perspective` 標投影幕四角、`--protect` 標講者全身，再用 `--preserve-face` 限制臉部比例變化。 |
 | 同一頁在其他檔案比較清楚 | 活動設定檔可填已確認的同場 `reference`，也可用 `--slide` 提供同頁匯出檔。辨識不清的字保留原狀，有合成的成品要標記來源。 |
 
 用於紀錄或新聞稿時，請在圖說或選圖清單標明投影片合成。
+
+JSON 報告也會說明每張照片的處理結果：
+
+| 欄位 | 意義 |
+| --- | --- |
+| `rotation_reason` | 有沒有扶正及原因，例如接近水平的線太少、線條角度不一致，或傾斜不到 0.35°。 |
+| `highlight_clipping` | 每張偵測到的臉、`--preserve-face` 臉框和 `--subject` 範圍，修前與修後有色版爆掉的像素比例。 |
+| `highlight_warning` | 修圖讓臉或主角的過曝比例增加超過 1 個百分點時出現。 |
+| `subject_cast_eased` | `--subject` 範圍內彩度往中性收的幅度，0 到 0.12。只有彩色光造成過曝時才出現。 |
 
 ### 測試與問題回報
 
