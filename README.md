@@ -27,7 +27,7 @@ shortlist. Name any files used to verify wording or supply slide pixels.
 Keep my originals intact and flag anything I should review before posting.
 ```
 
-Name the outlet if you have one in mind, such as a press release, LinkedIn, Facebook, Instagram, Threads, or X. The assistant selects the strongest photos and prepares crops for the intended use. With `--crops` the script saves a fixed set for each photo (3:2 press, 4:5 portrait, 1:1 square, 1.91:1 link) and a pick list. [Crop set](docs/usage.md#correction-controls)
+Name the outlet if you have one in mind, such as a press release, LinkedIn, Facebook, Instagram, Threads, or X. The assistant selects the strongest photos and prepares crops for the intended use. [See what you get](#what-you-get)
 
 The workflow is described in [SKILL.md](SKILL.md). The setup guide covers Gemini CLI, Qwen Code, Claude Code, and Codex. Trying a new assistant or a web chat? [Run the bundled sample first](docs/usage.md#check-your-setup).
 
@@ -40,6 +40,21 @@ The workflow is described in [SKILL.md](SKILL.md). The setup guide covers Gemini
 | A sharper shot of the same page or the exact slide export | The pixels used to recover missing projection detail. |
 
 The assistant picks references and prepares an edit plan. Python applies it, checks the projected image match before using a second photo, and writes edited copies. The shortlist records which files helped verify wording and which supplied pixels. For documentary use, review the result and label any slide composite you publish.
+
+## What you get
+
+Every run writes edited copies to a separate folder and prints a JSON report. Add `--crops` for the publishing set.
+
+| Output | What it is |
+| --- | --- |
+| Corrected photos | One sRGB copy per input, with the same filename. Originals stay untouched. |
+| `crops/` | Four fixed crops per photo: `_press_3x2` for a press release or website, `_portrait_4x5` (1080×1350) for Instagram, Facebook, Threads, and LinkedIn, `_square_1x1` (1080×1080), and `_link_1.91x1` (1200×628) for landscape posts and link previews. |
+| `picklist.md` | Every delivered file with its intended use, size, composite status, and anything to check. |
+| JSON report | What was done to each photo and why: slide restoration and its source, why a photo was or was not straightened, and highlight clipping on faces before and after. |
+
+Mark the people who must stay whole with `crop_focus`, and a sign or award name with `crop_keep`. Each crop keeps the people whole, and includes the sign only while they still fill half the frame. The report warns when a crop had to drop the sign, is smaller than the delivery size, or was made without a marked region. [Crop rules and report fields](docs/usage.md#correction-controls)
+
+![A corrected plenary hall photo with an orange crop_focus rectangle around the rostrum and screens, beside the four crops the script saved from it: press 3:2, portrait 4:5, square 1:1, and link 1.91:1.](assets/crop-set.jpg)
 
 ## Watch the project introduction
 
