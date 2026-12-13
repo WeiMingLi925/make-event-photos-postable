@@ -39,7 +39,7 @@ The workflow is described in [SKILL.md](SKILL.md). The setup guide covers Gemini
 | The agenda, notes, or deck | The title, wording, and page version to check against the photos. |
 | A sharper shot of the same page or the exact slide export | The pixels used to recover missing projection detail. |
 
-The assistant picks references and prepares an edit plan. Python applies it, checks the projected image match before using a second photo, and writes edited copies. The shortlist records which files helped verify wording and which supplied pixels. For documentary use, review the result and label any slide composite you publish.
+**Same layout, different time?** You or your assistant transcribe the relevant lines from the closer photo. Python [checks those lines against the agenda](docs/usage.md#check-reference-text) and compares the projected images. If a check fails, the tool skips the slide replacement, saves the other edits and flags the photo for review. Check names and numbers before publishing and label any slide composite.
 
 ## What you get
 

@@ -18,7 +18,9 @@ Use standard **CPython 3.11–3.14**. The pinned dependencies publish wheels for
 | Linux | glibc 2.27 or newer, x86-64 and ARM64 |
 | Windows | x64, ARM64, and x86, with matching CPython architecture |
 
-macOS 14 and Alpine Linux lack a matching OpenCV wheel at the pinned version. Use an environment with a compatible binary wheel. [OpenCV wheels](https://pypi.org/project/opencv-python-headless/5.1.0.95/#files) · [Pillow wheels](https://pypi.org/project/Pillow/13.0.0/#files)
+macOS 14 and Alpine Linux lack a matching OpenCV wheel at the pinned version. Use an environment with a compatible binary wheel. [OpenCV wheels](https://pypi.org/project/opencv-contrib-python-headless/5.1.0.95/#files) · [Pillow wheels](https://pypi.org/project/Pillow/13.0.0/#files)
+
+**Upgrading an existing copy?** Rerun `python3 scripts/setup_env.py` to enable automatic face lightening. Setup verifies the new wheels before removing conflicting OpenCV packages from the project's dedicated `.venv`. For offline upgrades, refresh the wheels first.
 
 For an offline computer, start on a connected machine with the **same OS, CPU architecture, and Python minor version**. From the project directory, run the first command there. Copy the resulting `wheels` directory to the offline project's directory and run the second command there. On Windows, use `py -3` in place of `python3`.
 
@@ -97,9 +99,25 @@ Output files are saved separately, and processing details appear as JSON in the 
 
 To make a plan for your own batch, copy the [demo plan](../examples/event-plan.json), use the exact photo filenames, and mark the same page in both photos. Coordinates are percentages of each orientation-corrected image, in top-left, top-right, bottom-right, bottom-left order. Unlisted photos receive the basic pass. If the page match is weak, the tool keeps the other corrections and reports the rejected reference.
 
+### Check reference text
+
+Read the closer shot independently or have an assistant transcribe it. Compare it with the visible parts of the wide shot. Python compares image detail and supplied text. It has no built-in OCR. Leave out the reference if you cannot verify the page.
+
+Use the [demo plan](../examples/event-plan.json) as a template for `reference.text_check`.
+
+- **`lines`** holds the complete lines you read from the photo, in order. Keep each time and title together, e.g. `10:00 Hands-on session`. The check ignores extra whitespace.
+- **`document`** names a UTF-8 `.txt` file in the same folder, up to 1 MiB. For a deck or PDF, save an authorized plain-text extract. If the folder contains `agenda.txt`, a sibling photo requires a text check.
+- **`photo_sha256`** ties the transcription to the reviewed file. Double-check the photo after any change before updating its hash. Run this from the project folder with the actual photo path.
+
+```bash
+.venv/bin/python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('event-photos/closer.jpg').read_bytes()).hexdigest())"
+```
+
+If the document conflicts, the reviewed file changes or the images disagree, look for `reference_rejected`. The tool skips the composite and keeps the other edits. With no text check or `agenda.txt`, a visual match alone can allow a composite. Review `reference_warning` and check the text manually. Small changes can escape image comparison. Both messages also appear in `picklist.md` with `--crops`.
+
 ### Restore a supplied slide export
 
-Use the matching page and revision, exported as PNG. Mark its position in the photo. The report records the slide filename and labels the output as an original slide composite.
+Verify the page, wording and revision yourself before using `--slide`. The sibling-photo checks above do not run on a supplied export. Export the page as PNG and mark its position in the photo. The report records the slide filename and labels the output as an original slide composite.
 
 ```bash
 .venv/bin/python scripts/fix_photos.py examples/sample-event/wide.jpg --output ./slide-output --keep-color --no-faces \
@@ -119,7 +137,7 @@ The stage gets a partial perspective correction. [See the comparison](../assets/
 
 | Photo problem | What to try |
 | --- | --- |
-| Dark room or speaker | Use `--shadow-lift` for the frame or `--subject` for the speaker. Match exposure across similar frames under the same lighting. |
+| Dark room or speaker | The default pass can brighten dark, front-facing faces. Check `faces_lightened` in the report. Use `--subject` for a missed speaker or `--shadow-lift` for the frame. `--no-faces`, `--subject` and `--preserve-face` disable automatic detection. |
 | Speaker under red or colored stage light | `--subject` holds the lift below the brightest channel's limit and eases the cast slightly. Check `highlight_clipping` in the report and lower `--subject-strength` if a `highlight_warning` appears. |
 | One person leans but the floor and screen are level | The camera is straight. Fix it with the crop. `rotation_reason` in the report explains why the photo was left unrotated. |
 | Deliberate stage lighting | Use `--keep-color` to retain the stage colors. |
@@ -183,7 +201,9 @@ For an issue, include the system, Python version, the command used, and relevant
 | Linux | glibc 2.27 以上，x86-64 和 ARM64 |
 | Windows | x64、ARM64 和 x86，請搭配相同架構的 CPython |
 
-macOS 14 和 Alpine Linux 缺少目前固定版本的 OpenCV wheel。請用有相容二進位套件的環境。 [OpenCV wheel](https://pypi.org/project/opencv-python-headless/5.1.0.95/#files) · [Pillow wheel](https://pypi.org/project/Pillow/13.0.0/#files)
+macOS 14 和 Alpine Linux 缺少目前固定版本的 OpenCV wheel。請用有相容二進位套件的環境。 [OpenCV wheel](https://pypi.org/project/opencv-contrib-python-headless/5.1.0.95/#files) · [Pillow wheel](https://pypi.org/project/Pillow/13.0.0/#files)
+
+**已經裝過舊版？** 請重跑 `python3 scripts/setup_env.py` 啟用自動臉部補光。安裝程式會先驗證新版套件，再從專案專用的 `.venv` 移除衝突的 OpenCV 套件。離線升級請先更新 wheel。
 
 離線安裝時，先找一台**作業系統、處理器架構與 Python 次版本相同**且可連網的電腦。在那台電腦的專案資料夾跑第一行。把產生的 `wheels` 資料夾複製到離線電腦的專案後，再跑第二行。Windows 用 `py -3` 取代 `python3`。
 
@@ -261,9 +281,25 @@ examples/sample-event 裡的 wide.jpg 和 closer.jpg，告訴我近照上的標�
 
 要用在自己的活動，可以複製[示範設定檔](../examples/event-plan.json)，填入照片的實際檔名，在兩張照片上各標出同一頁。座標是影像依 EXIF 轉正後的百分比，依序為左上、右上、右下、左下。設定檔未列出的照片會跑基礎修正。頁面吻合度不足時，程式會保留其他修正，並回報參照未採用。
 
+#### 核對近照文字
+
+先由你或助手直接讀近照，抄下文字，再對照遠景裡還看得清楚的部分。Python 會比對影像細節和你提供的文字，沒有內建 OCR。無法確認是哪一頁時，請略過這份參照。
+
+依照[示範設定檔](../examples/event-plan.json)填寫 `reference.text_check`。
+
+- **`lines`** 依序填入從近照讀到的完整文字行。時間和標題放在同一行，例如 `10:00 Hands-on session`。比對會忽略多餘空白。
+- **`document`** 填入同一資料夾內的 UTF-8 純文字檔名，副檔名為 `.txt`，上限 1 MiB。簡報或 PDF 可將獲准使用的段落另存為純文字。資料夾有 `agenda.txt` 時，使用同場近照就必須設定文字核對。
+- **`photo_sha256`** 確認文字對應的是看過的那個檔案。照片更動後，請重新核對內容再更新雜湊值。從專案資料夾執行以下指令，將路徑換成實際的近照。
+
+```bash
+.venv/bin/python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('event-photos/closer.jpg').read_bytes()).hexdigest())"
+```
+
+文件內容不符、已核對的檔案有變動或畫面比對未通過，報告會列出 `reference_rejected`。程式會跳過合成並保留其他修正。沒有設定文字核對且資料夾沒有 `agenda.txt` 時，畫面吻合就可能合成，請查看 `reference_warning` 並人工複核文字。影像比對仍可能漏掉細微差異。加上 `--crops` 後，兩種提醒也會列在 `picklist.md`。
+
 #### 使用原始投影片匯出檔
 
-將同一頁、同版本的原始簡報匯出成 PNG，標記它在照片裡的位置。報告會記錄匯出檔名，並標示成品為原始投影片合成。
+使用 `--slide` 前，請自行確認頁面、文字和版本。直接提供的匯出檔不會套用上述同場近照檢查。將這一頁匯出成 PNG，標記它在照片裡的位置。報告會記錄匯出檔名，並標示成品為原始投影片合成。
 
 ```bash
 .venv/bin/python scripts/fix_photos.py examples/sample-event/wide.jpg --output ./slide-output --keep-color --no-faces \
@@ -283,7 +319,7 @@ examples/sample-event 裡的 wide.jpg 和 closer.jpg，告訴我近照上的標�
 
 | 照片問題 | 使用方式 |
 | --- | --- |
-| 全場或講者太暗 | 用 `--shadow-lift` 提亮全圖，或用 `--subject` 調整講者。光線與構圖相近的照片才一起匹配曝光。 |
+| 全場或講者太暗 | 預設會對偵測到的偏暗正臉補光，數量見報告的 `faces_lightened`。漏掉講者時用 `--subject` 指定區域，全圖偏暗則用 `--shadow-lift`。使用 `--no-faces`、`--subject` 或 `--preserve-face` 都會停用自動偵測。 |
 | 講者在紅光或彩色舞台光下 | `--subject` 補光時不會超過最亮色版的上限，並略微減輕色偏。看報告的 `highlight_clipping`；出現 `highlight_warning` 就調低 `--subject-strength`。 |
 | 人站歪，但地板和投影幕是平的 | 相機沒歪，用裁切處理。報告的 `rotation_reason` 會說明為什麼沒有旋轉。 |
 | 要保留舞台燈色 | 用 `--keep-color` 保留舞台原本的色調。 |

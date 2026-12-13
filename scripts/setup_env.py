@@ -2,12 +2,33 @@
 """Install or download the project's pinned Python wheels."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import platform
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import venv
+
+
+def install_wheels(pip, requirements, source, env):
+    installed = subprocess.run([*pip, "list", "--local", "--format=json"], env=env,
+                               capture_output=True, text=True, check=True)
+    conflicts = {"opencv-python-headless", "opencv-python", "opencv-contrib-python"}
+    old_opencv = sorted(item["name"] for item in json.loads(installed.stdout)
+                        if item["name"].lower() in conflicts)
+    install = [*pip, "install", "--force-reinstall", *requirements]
+    if not old_opencv:
+        subprocess.run([*install, *source], env=env, check=True)
+        return
+
+    # All OpenCV wheels write to cv2. Verify replacements before removing the old files.
+    with TemporaryDirectory(prefix="event-photo-wheels-") as wheels:
+        subprocess.run([*pip, "download", "--dest", wheels, *requirements, *source],
+                       env=env, check=True)
+        subprocess.run([*pip, "uninstall", "--yes", *old_opencv], env=env, check=True)
+        subprocess.run([*install, "--no-index", "--find-links", wheels], env=env, check=True)
 
 
 def main():
@@ -38,23 +59,24 @@ def main():
     executable = environment / "bin" / "python"
     if os.name == "nt":
         executable = environment / "Scripts" / "python.exe"
-    command = [str(executable), "-I", "-m", "pip", "--isolated", "--no-input",
-               "--no-cache-dir", "--disable-pip-version-check"]
-    if args.download_wheels is not None:
-        command.extend(("download", "--dest", str(args.download_wheels.resolve())))
-    else:
-        command.extend(("install", "--force-reinstall"))
-    command.extend(("--only-binary=:all:", "--require-hashes", "-r", str(project / "requirements.txt")))
+    pip = [str(executable), "-I", "-m", "pip", "--isolated", "--no-input",
+           "--no-cache-dir", "--disable-pip-version-check"]
+    requirements = ["--only-binary=:all:", "--require-hashes", "-r", str(project / "requirements.txt")]
     if args.wheelhouse is not None:
-        command.extend(("--no-index", "--find-links", str(args.wheelhouse.resolve())))
+        source = ["--no-index", "--find-links", str(args.wheelhouse.resolve())]
     else:
-        command.extend(("--index-url", "https://pypi.org/simple"))
+        source = ["--index-url", "https://pypi.org/simple"]
 
     env = os.environ.copy()
     env["PIP_CONFIG_FILE"] = os.devnull
     try:
-        subprocess.run(command, env=env, check=True)
-    except (OSError, subprocess.CalledProcessError) as error:
+        if args.download_wheels is not None:
+            command = [*pip, "download", "--dest", str(args.download_wheels.resolve()),
+                       *requirements, *source]
+            subprocess.run(command, env=env, check=True)
+        else:
+            install_wheels(pip, requirements, source, env)
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as error:
         target = f"{platform.system()} {platform.machine()}, CPython {platform.python_version()}"
         parser.exit(1, f"Setup failed on {target}. See the README for platform and offline options.\n{error}\n")
 

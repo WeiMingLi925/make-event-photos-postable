@@ -3,6 +3,7 @@
 
 import argparse
 from copy import copy
+import hashlib
 import io
 from itertools import combinations
 import json
@@ -59,7 +60,7 @@ def open_regular_file(path, flags):
     return os.open(path, flags, 0o600)
 
 
-def open_photo(path):
+def open_photo(path, expected_sha256=None):
     expected_format = FORMATS[path.suffix.lower()]
     if path.is_symlink():
         raise ValueError("symbolic link")
@@ -69,6 +70,12 @@ def open_photo(path):
             raise ValueError("not a regular file")
         if info.st_size > MAX_FILE_BYTES:
             raise ValueError("file exceeds 64 MiB")
+        if expected_sha256 is not None:
+            # Decode exactly the bytes the transcription was checked against.
+            contents = data.read(MAX_FILE_BYTES + 1)
+            if hashlib.sha256(contents).hexdigest() != expected_sha256:
+                raise ReferenceMismatch("reference photo changed since transcription; check the slide again")
+            data = io.BytesIO(contents)
         with Image.open(data, formats=[expected_format]) as source:
             return decode_photo(source, expected_format)
 
@@ -284,6 +291,21 @@ def neutral_gains(sample, gray):
         return np.ones(3, dtype=np.float32)
     white = np.median(rgb[neutral], axis=0)
     return np.clip((white.mean() / white) ** 0.75, 0.94, 1.06)
+
+
+def load_face_detector():
+    classifier = getattr(cv2, "CascadeClassifier", None)
+    cascade_dir = getattr(getattr(cv2, "data", None), "haarcascades", None)
+    if classifier is None or cascade_dir is None:
+        return None
+    cascade = Path(cascade_dir) / "haarcascade_frontalface_default.xml"
+    if not cascade.is_file():
+        return None
+    try:
+        detector = classifier(str(cascade))
+    except cv2.error:
+        return None
+    return None if detector.empty() else detector
 
 
 def find_faces(rgb, detector):
@@ -574,6 +596,47 @@ def extract_reference_slide(rgb, quad):
                                flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
 
 
+def check_local_strokes(reference, target, valid):
+    """Look for a small inconsistent passage on an otherwise matching slide."""
+    # Match the softened projection before comparing letters. The original
+    # reference stays sharp for rendering. Work on the bounded thumbnail.
+    observed = cv2.GaussianBlur(target, (0, 0), 0.6) - cv2.GaussianBlur(target, (0, 0), 4)
+    background = cv2.GaussianBlur(reference, (0, 0), 4)
+    observed_values = observed[valid]
+
+    def agreement(candidate):
+        values = candidate[valid]
+        return float(values @ observed_values) / max(float(np.linalg.norm(values)), 1e-6)
+
+    candidates = (cv2.GaussianBlur(reference, (0, 0), sigma) - background
+                  for sigma in (0.7, 1.4, 1.9, 2.35, 2.7, 3.2))
+    matched = max(candidates, key=agreement)
+
+    # Windowed correlation ignores brightness offsets and projector gain.
+    # Keep the windows and the blur footprint clear of occlusions and edges.
+    def mean(values):
+        return cv2.blur(values, (17, 9))
+
+    a, b = mean(matched), mean(observed)
+    variance_a = mean(matched * matched) - a * a
+    variance_b = mean(observed * observed) - b * b
+    interior = cv2.erode(valid.astype(np.uint8), np.ones((21, 29), np.uint8),
+                         borderType=cv2.BORDER_CONSTANT, borderValue=0)
+    usable = (interior != 0) & (variance_a > 1) & (variance_b > 4)
+    if np.count_nonzero(usable) < 64:
+        return
+    covariance = mean(matched * observed) - a * b
+    correlation = covariance[usable] / np.sqrt(variance_a[usable] * variance_b[usable])
+    median = np.median(correlation)
+    # Changed numbers can occupy much less than 1% of the slide. Look for a
+    # connected patch of disagreement, ignoring isolated compression artifacts.
+    outliers = np.zeros(valid.shape, np.uint8)
+    outliers[usable] = median - correlation > max(0.05, 5 * (1 - median))
+    _, _, stats, _ = cv2.connectedComponentsWithStats(outliers)
+    if np.any(stats[1:, cv2.CC_STAT_AREA] >= 48):
+        raise ReferenceMismatch("local slide detail differs; check the wording, numbers and alignment")
+
+
 def verify_reference_content(aligned, photographed, mask):
     """Compare interior stroke patterns before blending a sibling frame."""
     ref = thumbnail(aligned, 400)
@@ -582,15 +645,16 @@ def verify_reference_content(aligned, photographed, mask):
     valid = cv2.resize(mask, (w, h), interpolation=cv2.INTER_AREA) == 255
     valid = cv2.erode(valid.astype(np.uint8), np.ones((7, 7), np.uint8),
                       borderType=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
+    reference, target = (cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32) for rgb in (ref, raw))
     bands = []
-    for rgb in (ref, raw):
-        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    for gray in (reference, target):
         strokes = cv2.GaussianBlur(gray, (0, 0), 0.8) - cv2.GaussianBlur(gray, (0, 0), 3.0)
         bands.append(np.clip(strokes, -30, 30))
     x, y = (band[valid] for band in bands)
     denominator = np.linalg.norm(x) * np.linalg.norm(y)
     if len(x) < 64 or denominator <= 0 or np.std(y) < 1.5 or float(x @ y) / denominator < 0.43:
         raise ReferenceMismatch("reference slide does not match clearly enough; check both slide quadrilaterals")
+    check_local_strokes(reference, target, valid)
 
 
 def restore_slide(rgb, photographed, slide, quad, visible_screen, protected, strength, from_reference=False):
@@ -862,13 +926,17 @@ def write_pick_list(path, results):
         checks = []
         if "highlight_warning" in result:
             checks.append(result["highlight_warning"])
+        if "reference_rejected" in result:
+            checks.append("Slide kept for review: " + result["reference_rejected"])
+        if "reference_warning" in result:
+            checks.append(result["reference_warning"])
         lines.append(f"| {Path(result['output']).name} | Corrected master | | {composite} | {'; '.join(checks)} |")
         for crop in result.get("crops", ()):
             if crop["status"] != "saved":
                 continue
             width, height = crop["size"]
             lines.append(f"| crops/{Path(crop['file']).name} | {crop['use']} | {width}x{height} | {composite} | "
-                         f"{'; '.join(crop.get('warnings', ()))} |")
+                         f"{'; '.join([*checks, *crop.get('warnings', ())])} |")
     try:
         with open(path, "x", encoding="utf-8", opener=open_regular_file) as file:
             file.write("\n".join(lines) + "\n")
@@ -1011,6 +1079,48 @@ def read_event_plan(path, originals):
     return plan
 
 
+def validate_text_check(check):
+    if not isinstance(check, dict) or check.keys() != {"document", "lines", "photo_sha256"}:
+        raise ValueError("reference.text_check requires document, lines and photo_sha256")
+    name = check["document"]
+    if (not isinstance(name, str) or name.startswith(".") or not name.lower().endswith(".txt")
+            or any(char in name for char in ("/", "\\", ":", "\x00"))):
+        raise ValueError("text_check.document must be a plain .txt filename in the event folder")
+    lines = check["lines"]
+    if (not isinstance(lines, list) or not lines
+            or any(not isinstance(line, str) or not line.strip() or len(line.splitlines()) != 1
+                   for line in lines)):
+        raise ValueError("text_check.lines must contain complete, nonempty slide lines")
+    if not isinstance(check["photo_sha256"], str) or not re.fullmatch("[0-9a-f]{64}", check["photo_sha256"]):
+        raise ValueError("text_check.photo_sha256 must be the lowercase SHA-256 of the reference photo")
+
+
+def verify_slide_text(folder, check):
+    """Compare independently transcribed slide rows with the current event document."""
+    document = folder / check["document"]
+    try:
+        if document.is_symlink() or not document.is_file():
+            raise ReferenceMismatch("text check needs a regular document in the event folder")
+        with open(document, "rb", opener=open_regular_file) as source:
+            if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                raise ReferenceMismatch("text check needs a regular document")
+            data = source.read(MAX_PLAN_BYTES + 1)
+        if len(data) > MAX_PLAN_BYTES:
+            raise ReferenceMismatch("text check document exceeds 1 MiB")
+        text = data.decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as error:
+        raise ReferenceMismatch("cannot read the UTF-8 text check document") from error
+
+    def normalized(line):
+        return " ".join(normalize("NFC", line).split())
+
+    # Keep the time and title together. A matching time elsewhere is insufficient.
+    rows = (normalized(line) for line in text.splitlines())
+    for number, line in enumerate(check["lines"], 1):
+        if normalized(line) not in rows:
+            raise ReferenceMismatch(f"slide line {number} conflicts with or is missing from the event document")
+
+
 def event_job(base, filename, recipe, originals):
     if not isinstance(recipe, dict):
         raise ValueError("photo settings must be a JSON object")
@@ -1035,16 +1145,18 @@ def event_job(base, filename, recipe, originals):
         return job, None
     if (not isinstance(reference, dict)
             or not {"photo", "quad", "target_quad"} <= reference.keys()
-            or not reference.keys() <= {"photo", "quad", "target_quad", "strength"}
+            or not reference.keys() <= {"photo", "quad", "target_quad", "strength", "text_check"}
             or not isinstance(reference["photo"], str)
             or reference["photo"] not in originals or reference["photo"] == filename
             or not numeric_values(reference["quad"], 8) or not numeric_values(reference["target_quad"], 8)
             or not numeric_values([reference.get("strength", 0.78)], 1)):
         raise ValueError("reference requires a different original photo from this folder and two quadrilaterals")
     validate_quad(reference["quad"], "reference.quad", (0, 100))
+    if "text_check" in reference:
+        validate_text_check(reference["text_check"])
     job.slide_quad = reference["target_quad"]
     job.slide_strength = reference.get("strength", 0.78)
-    return job, (originals[reference["photo"]], reference["quad"])
+    return job, (originals[reference["photo"]], reference["quad"], reference.get("text_check"))
 
 
 def should_find_faces(options):
@@ -1162,15 +1274,10 @@ def main():
 
     detector = None
     if any(should_find_faces(options) for options, _ in jobs.values()):
-        classifier = getattr(cv2, "CascadeClassifier", None)
-        if classifier is not None:
-            cascade = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
-            if cascade.is_file():
-                detector = classifier(str(cascade))
-                if detector.empty():
-                    detector = None
+        detector = load_face_detector()
         if detector is None:
-            print("Local face lightening unavailable; applying batch corrections.",
+            print("Local face lightening unavailable. Other corrections will run. "
+                  "Run scripts/setup_env.py to repair the project dependencies.",
                   file=sys.stderr)
 
     midpoint = None
@@ -1196,13 +1303,19 @@ def main():
             if path in unreadable:
                 raise ValueError(unreadable[path])
             slide = open_photo(options.slide) if options.slide is not None else None
-            if reference is not None:
-                reference_path, reference_quad = reference
-                slide = extract_reference_slide(open_photo(reference_path), reference_quad)
-                result["reference_photo"] = reference_path.name
             local_detector = detector if should_find_faces(options) else None
             original = open_photo(path)
             try:
+                if reference is not None:
+                    reference_path, reference_quad, check = reference
+                    result["reference_photo"] = reference_path.name
+                    if check is not None:
+                        result["reference_document"] = check["document"]
+                        verify_slide_text(path.parent, check)
+                    elif (path.parent / "agenda.txt").exists():
+                        raise ReferenceMismatch("agenda.txt is present; verify the slide with reference.text_check")
+                    digest = check["photo_sha256"] if check else None
+                    slide = extract_reference_slide(open_photo(reference_path, digest), reference_quad)
                 correction = correct(original, options, local_detector, midpoint, slide,
                                      from_reference=reference is not None)
             except ReferenceMismatch as error:
@@ -1233,6 +1346,8 @@ def main():
                 result["subject_cast_eased"] = details["subject_cast_eased"]
             if reference is not None and slide is not None:
                 result["source_edit"] = "same-event slide composite"
+                if "reference_document" not in result:
+                    result["reference_warning"] = "Visual match only. Check wording and numbers before posting."
             elif slide is not None:
                 result["source_edit"] = "original slide composite"
                 result["source_slide"] = options.slide.name

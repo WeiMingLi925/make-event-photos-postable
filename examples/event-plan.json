@@ -3,6 +3,17 @@
     "keep_color": true,
     "reference": {
       "photo": "closer.jpg",
+      "text_check": {
+        "document": "agenda.txt",
+        "photo_sha256": "1b9816cd00cbdbca83b5a7055d1b343ad44d31caecfccfab846796c8f672f165",
+        "lines": [
+          "Workshop agenda",
+          "09:00 Doors open",
+          "09:30 Welcome remarks",
+          "10:00 Hands-on session",
+          "11:15 Audience Q&A"
+        ]
+      },
       "quad": [
         14.656,
         26.059,

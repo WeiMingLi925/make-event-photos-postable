@@ -17,6 +17,8 @@ The tool reads the files and folders you supply. It writes separate sRGB copies 
 
 This is a local editing tool. If you integrate it into a service that accepts arbitrary uploads, decode images in an isolated worker with bounded memory, CPU and execution time. Keep your work directories private and use a separate output folder.
 
+For `reference.text_check`, the tool reads one named UTF-8 `.txt` file per reference in the event folder (up to 1 MiB, no paths, dotfiles or symbolic links). The plan can contain transcribed slide text. Keep it private along with the input photos.
+
 ## Reporting
 
 Use GitHub’s **Report a vulnerability** option if private reporting is enabled. Include the relevant command, tool and Python versions, and a short description. If the option is unavailable, ask the maintainer for a private contact in a public issue with a generic title. Keep source photos, secrets, and sensitive details out of public issues. [GitHub reporting instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
@@ -30,5 +32,7 @@ Use GitHub’s **Report a vulnerability** option if private reporting is enabled
 輸出是獨立的 sRGB 副本，會移除來源 EXIF、定位、XMP 和其他應用程式的中繼資料。在 macOS 和 Linux，新建的輸出資料夾和照片檔預設僅擁有者可存取，權限分別為 `0700` 和 `0600`。Windows 請檢查輸出位置繼承的存取權限。分享前請檢查畫面上的人臉、簡報及其他識別資訊，以及 JSON 報告中的檔名與路徑。
 
 工具只接受靜態 JPEG、PNG、WebP，每張上限 64 MiB、3,200 萬像素，ICC 上限 1 MiB。資料夾只掃最上層並略過符號連結。JSON 設定檔上限 1 MiB，會拒絕重複鍵和未支援的欄位，參照必須是同資料夾的另一張原圖。每種可重複區域每張上限 32 個。輸出資料夾須分開，已存在的輸出檔會保留。
+
+每份 `reference.text_check` 只讀取活動資料夾中指定的 UTF-8 `.txt` 檔，大小上限 1 MiB，不接受路徑、點號開頭的檔名或符號連結。設定檔可能含有逐行抄錄的投影內容，請和原圖一樣妥善保管。
 
 如果要在網站接收外部上傳，請把解碼放在有記憶體、CPU 和執行時間限制的隔離程序。若發現漏洞，請使用 GitHub 的私人通報功能。若未啟用，可在公開 Issue 單純詢問聯絡途徑。 [GitHub 私人通報說明](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)

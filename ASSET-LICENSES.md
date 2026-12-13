@@ -15,7 +15,7 @@ WEI-MING LI licenses the original software, Skill instructions, and documentatio
 
 For your own inputs and exports, the project claims no ownership of your files. The rights applicable to photographs, people, slides, logos, and other material in a frame come from the sources and any relevant permissions. An export retains those underlying rights and restrictions.
 
-The source download links to upstream dependencies. Each wheel has its own upstream terms and notices. For an offline install, transfer the original wheels with their notices intact. Review the relevant licenses before redistributing a wheel bundle. [Pillow](https://pypi.org/project/Pillow/) · [NumPy](https://pypi.org/project/numpy/) · [OpenCV's Python wheels](https://pypi.org/project/opencv-python-headless/)
+The source download links to upstream dependencies. Each wheel has its own upstream terms and notices. For an offline install, transfer the original wheels with their notices intact. Review the relevant licenses before redistributing a wheel bundle. [Pillow](https://pypi.org/project/Pillow/) · [NumPy](https://pypi.org/project/numpy/) · [OpenCV's Python wheels](https://pypi.org/project/opencv-contrib-python-headless/)
 
 ## 繁體中文
 
@@ -27,4 +27,4 @@ README 無聲動圖節錄自新版專案介紹影片的 00:29.4–00:39.7，示�
 
 你自己的照片和輸出成品由相應權利人保有權利。本專案不取得其所有權。照片裡的人物、投影片和標誌仍須依原有權利及使用許可處理。
 
-原始碼下載包指向上游套件。各 wheel 都有各自的上游授權及聲明。離線安裝時，請用保留這些聲明的原始 wheel。若要再散布整包套件，先確認當中的各別授權。 [Pillow](https://pypi.org/project/Pillow/) · [NumPy](https://pypi.org/project/numpy/) · [OpenCV 的 Python wheels](https://pypi.org/project/opencv-python-headless/)
+原始碼下載包指向上游套件。各 wheel 都有各自的上游授權及聲明。離線安裝時，請用保留這些聲明的原始 wheel。若要再散布整包套件，先確認當中的各別授權。 [Pillow](https://pypi.org/project/Pillow/) · [NumPy](https://pypi.org/project/numpy/) · [OpenCV 的 Python wheels](https://pypi.org/project/opencv-contrib-python-headless/)
