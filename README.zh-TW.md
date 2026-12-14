@@ -8,7 +8,7 @@
 
 **把已經拍回來的活動照救到能發。** 把整個活動資料夾交給 AI 助手。它可以從同場照片找出拍得更清楚的同一頁，用議程核對文字，再執行內附的 Python 工具，修好要交付的照片。
 
-[**交給 AI 助手**](#交給-ai-助手) · [**看實跑前後對照**](#實跑範例) · [**直接用 Python**](#快速開始) · [**看介紹影片**](#看專案介紹影片)
+[**交給 AI 助手**](#交給-ai-助手) · [**看實跑前後對照**](#實跑範例) · [**直接用 Python**](#快速開始) · [**看中文介紹影片**](https://youtu.be/AZN64FjBwF0)
 
 ![Make Event Photos Postable 職場漫畫。同事交回投影歪掉、講者太暗的活動照。漫畫下方是模擬投影的實跑前後對照，程式用同場近照把糊掉的 Workshop agenda 和議程內容補回遠景。](assets/readme-cover-proof.jpg)
 
@@ -58,9 +58,9 @@
 
 ## 看專案介紹影片
 
-[![介紹影片的無聲節錄，示範用同頁的清晰近照救回遠景中模糊的投影片文字。點擊前往 YouTube 看有聲完整版。](assets/readme-preview.gif)](https://youtu.be/sBAJ6LQ2f8k)
+[![無聲預覽：用同場近照補回遠景投影片上的模糊文字。點圖到 YouTube 觀看 66 秒中文解說。](assets/readme-preview.gif)](https://youtu.be/AZN64FjBwF0)
 
-[**▶ 到 YouTube 看有聲完整版**](https://youtu.be/sBAJ6LQ2f8k) · [預覽素材來源](ASSET-LICENSES.md#繁體中文)
+[**▶ 看中文完整版（66 秒）**](https://youtu.be/AZN64FjBwF0) · [看中文 Shorts（42 秒）](https://www.youtube.com/shorts/vinDW3wmAxo) · [預覽素材來源](ASSET-LICENSES.md#繁體中文)
 
 ## 實跑範例
 
