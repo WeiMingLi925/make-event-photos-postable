@@ -6,9 +6,13 @@
 
 > 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，回來的照片投影歪了，講者又太暗。
 
-**把已經拍回來的活動照救到能發。** 把整個活動資料夾交給 AI 助手。它可以從同場照片找出拍得更清楚的同一頁，用議程核對文字，再執行內附的 Python 工具，修好要交付的照片。
+**遠景拍到了整個會場，近照拍清楚了字。** 用同場同一頁的近照補回投影文字，拉正拍歪的螢幕，輸出新聞稿和社群需要的照片。
 
-[**交給 AI 助手**](#交給-ai-助手) · [**看實跑前後對照**](#實跑範例) · [**直接用 Python**](#快速開始) · [**看中文介紹影片**](https://youtu.be/AZN64FjBwF0)
+[**拖曳看修圖前後**](https://weimingli925.github.io/make-event-photos-postable/?lang=zh-TW) · [**在瀏覽器拉正照片**](https://weimingli925.github.io/make-event-photos-postable/straighten.html?lang=zh-TW)
+
+可以直接用範例試，自己開啟的照片也只留在裝置上。要用同場近照補字或批次輸出，請在本機執行 Python，可自行操作或交給 AI 助手。網頁編輯器和 Python 工具都不需要 API Key。
+
+[交給 AI 助手](#交給-ai-助手) · [直接用 Python](#快速開始) · [實跑範例](#實跑範例) · [看中文介紹影片](https://youtu.be/AZN64FjBwF0)
 
 ![Make Event Photos Postable 職場漫畫。同事交回投影歪掉、講者太暗的活動照。漫畫下方是模擬投影的實跑前後對照，程式用同場近照把糊掉的 Workshop agenda 和議程內容補回遠景。](assets/readme-cover-proof.jpg)
 
@@ -29,7 +33,20 @@
 
 你可以指定要發新聞稿、LinkedIn、Facebook、Instagram、Threads 或 X，讓助手依用途挑照片和裁切。[看輸出內容](#輸出內容)
 
-工作流程寫在 [SKILL.md](SKILL.md)。設定指南涵蓋 Gemini CLI、千問 Qwen Code、Claude Code 和 Codex。第一次用某個助手或使用網頁版時，可[先跑內附示範](docs/usage.md#先確認助手能跑)。
+這份 [Skill](SKILL.md) 會用到助手提供的工具。[設定指南](docs/usage.md#ai-助手相容性) 涵蓋 Gemini CLI、千問 Qwen Code、Claude Code 和 Codex。將私人檔案交給雲端助手前，請[先用公開範例確認環境](docs/usage.md#先確認助手能跑)。
+
+<details>
+<summary>已經在用 AI 助手？直接把 Skill 裝進專案</summary>
+
+這個選用的安裝程式需要 Node.js 22.20.0 以上版本、npm 和 Git。請在可信任的專案資料夾中執行，並確認它會設定哪些助手。直接下載 ZIP 就不需要 Node.js。
+
+```sh
+npx skills@1.11.0 add WeiMingLi925/make-event-photos-postable --project --skill event-photo-rescue
+```
+
+請助手用 `event-photo-rescue` 處理這次的活動資料夾。Skill 包含修圖用的 Python 程式。[安裝方式、隱私和設定](docs/usage.md#安裝-skill)
+
+</details>
 
 ## 為什麼要給整個資料夾
 
@@ -66,7 +83,7 @@
 
 ### 投影拍糊了，用同場近照救回來
 
-遠景拍到了整個會場，近照留下了清楚的字跡。[內附範例](examples/sample-event)用一張真實舞台照片，模擬同一頁投影在遠景拍糊、在近照拍清楚的情況。
+[拖曳白線看修圖前後](https://weimingli925.github.io/make-event-photos-postable/?lang=zh-TW)，再把議程時間改成 **10:30**，看看程式為什麼會跳過合成。[內附範例](examples/sample-event)使用真實會場照片，搭配虛構議程、模擬模糊和一張同頁的清晰近照。
 
 ![拍糊的遠景、同頁近照與修正後的遠景，附還原標題的亮度曲線。](assets/same-event-calculation.jpg)
 
@@ -82,7 +99,7 @@
 
 ### 坐在角落拍，把舞台拉正
 
-採部分透視校正，投影上緣與水平線的夾角從 **8.9° 降到 4.5°**。前景特寫用同一件外套標出觀眾在校正前後的位置。 [重跑指令](docs/usage.md#校正角落側拍) · [照片來源與 CC BY-SA 2.0 授權](ASSET-LICENSES.md)
+採部分透視校正，投影上緣與水平線的夾角從 **8.9° 降到 4.5°**。前景特寫用同一件外套標出觀眾在校正前後的位置。 [自己動手拉四個角](https://weimingli925.github.io/make-event-photos-postable/straighten.html?lang=zh-TW) · [重跑指令](docs/usage.md#校正角落側拍) · [照片來源與 CC BY-SA 2.0 授權](ASSET-LICENSES.md)
 
 ![舞台角落側拍的前後對照，標出投影上緣及畫面裡的同一位觀眾。](assets/corner-seat-calculation.jpg)
 

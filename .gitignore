@@ -7,6 +7,9 @@ wheels/
 __pycache__/
 .DS_Store
 event-photos/
+/event-plan.json
+/event-photo-straightened.jpg
+/corner-seat-sample.jpg
 rescued/
 demo-output/
 corner-output/

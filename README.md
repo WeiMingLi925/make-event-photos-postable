@@ -6,9 +6,13 @@
 
 > The guy with the iPhone said, “I got it.” The press release goes out in an hour.
 
-**Rescue the event photos you already have.** Give an AI assistant the whole event folder. It can find a clearer shot of the same slide, check the wording against the agenda, and use the bundled Python tool to fix the photos you want to publish.
+**The wide shot has the room. The close-up has the words.** Use both to recover a blurry slide, straighten a tilted screen and export photos for a press release or social post.
 
-[**Start with an AI assistant**](#use-with-an-ai-assistant) · [**See real before-and-afters**](#examples) · [**Run Python locally**](#quick-start) · [**Watch the introduction**](#watch-the-project-introduction)
+[**Try the before-and-after demo**](https://weimingli925.github.io/make-event-photos-postable/) · [**Straighten a photo in your browser**](https://weimingli925.github.io/make-event-photos-postable/straighten.html)
+
+Start with the sample. The browser editor keeps your photo on your device. For slide recovery and batch exports, run Python locally with or without an AI assistant. No API key required for the editor or Python tool.
+
+[AI assistant](#use-with-an-ai-assistant) · [Python quick start](#quick-start) · [Examples](#examples) · [Watch on YouTube](#watch-the-project-introduction)
 
 ![Make Event Photos Postable comic. A coworker hands in an event photo with a tilted projection and a dark speaker. Below the comic, an actual run makes “Workshop agenda” readable again in the blurred wide shot by using a closer photo of the same simulated projection.](assets/readme-cover-proof.jpg)
 
@@ -29,7 +33,20 @@ Keep my originals intact and flag anything I should review before posting.
 
 Name the outlet if you have one in mind, such as a press release, LinkedIn, Facebook, Instagram, Threads, or X. The assistant selects the strongest photos and prepares crops for the intended use. [See what you get](#what-you-get)
 
-The workflow is described in [SKILL.md](SKILL.md). The setup guide covers Gemini CLI, Qwen Code, Claude Code, and Codex. Trying a new assistant or a web chat? [Run the bundled sample first](docs/usage.md#check-your-setup).
+The [skill](SKILL.md) works with the tools your assistant provides. The [setup guide](docs/usage.md#ai-assistant-compatibility) covers Gemini CLI, Qwen Code, Claude Code and Codex. [Check your setup with public examples](docs/usage.md#check-your-setup) before sharing private files with a hosted assistant.
+
+<details>
+<summary>Already use an agent? Install the skill in your project</summary>
+
+Use Node.js 22.20.0 or newer, npm and Git for this optional installer. Run it from a trusted project folder and review which agents it will configure. The ZIP works without Node.js.
+
+```sh
+npx skills@1.11.0 add WeiMingLi925/make-event-photos-postable --project --skill event-photo-rescue
+```
+
+Ask your assistant to use `event-photo-rescue` on your event folder. The skill includes the Python scripts. [Setup, privacy and installer options](docs/usage.md#install-the-skill)
+
+</details>
 
 ## Why the whole folder helps
 
@@ -69,7 +86,7 @@ Mark the people who must stay whole with `crop_focus`, and a sign or award name 
 
 ### Recover a blurred slide from a closer shot
 
-The wide shot has the room. The closer shot has the letters. The [bundled demo](examples/sample-event) uses a real stage photo to simulate a blurred wide shot and a sharper crop of the same projection.
+[Drag the divider](https://weimingli925.github.io/make-event-photos-postable/) to compare the results. Then change the agenda to **10:30** and see why the tool skips the replacement. The [bundled demo](examples/sample-event) uses a real venue photo with a fictional agenda, simulated blur and a sharper crop of the same projection.
 
 ![A blurred wide shot, a closer reference, and a corrected wide shot, with a brightness trace through the restored title.](assets/same-event-calculation.jpg)
 
@@ -85,7 +102,7 @@ This **1,043 × 1,025** crop already had faint letter detail. Local contrast bri
 
 ### Straighten a stage shot from the corner seat
 
-A partial perspective correction takes the screen’s top edge from **8.9° to 4.5° off level**. The matching jacket in the two foreground crops shows where the same attendee ends up after the correction. [Reproduce the edit](docs/usage.md#correct-a-corner-seat-photo) · [Photo credit and CC BY-SA 2.0 terms](ASSET-LICENSES.md)
+A partial perspective correction takes the screen’s top edge from **8.9° to 4.5° off level**. The matching jacket in the two foreground crops shows where the same attendee ends up after the correction. [Move the four corners yourself](https://weimingli925.github.io/make-event-photos-postable/straighten.html) · [Reproduce the edit](docs/usage.md#correct-a-corner-seat-photo) · [Photo credit and CC BY-SA 2.0 terms](ASSET-LICENSES.md)
 
 ![Corner-seat stage photo before and after, with marked screen edges and a matching attendee in the foreground.](assets/corner-seat-calculation.jpg)
 

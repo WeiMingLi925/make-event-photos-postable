@@ -2,11 +2,29 @@
 
 [Back to the README](../README.md) · [繁體中文](#繁體中文)
 
+- [Try it in your browser](#try-it-in-your-browser)
 - [Platform and offline setup](#platform-and-offline-setup)
 - [AI assistant compatibility](#ai-assistant-compatibility)
 - [Command-line examples](#command-line-examples)
 - [Correction controls](#correction-controls)
 - [Tests and reporting](#tests-and-reporting)
+
+## Try it in your browser
+
+[Drag the comparison line](https://weimingli925.github.io/make-event-photos-postable/) over the projection. The photos are saved Python results. Change **10:00** to **10:30** to see the run that rejected the reference. [Try the corner-seat shot](https://weimingli925.github.io/make-event-photos-postable/#stage) for a perspective example.
+
+1. Open the [perspective editor](https://weimingli925.github.io/make-event-photos-postable/straighten.html). Start with the sample or open one local still JPEG or PNG. The editor keeps the pixels on this device.
+2. Move points **1–4** clockwise around one flat screen, starting at the top left. Drag a point, or select it and tap its destination. Arrow keys move it by 0.1 percentage point. Hold Shift for 1 point.
+3. Set the strength. For one face, put **A** at its upper left and **B** at its lower right. The editor checks directional scale at the four corners and center of the box. It can reduce the requested strength to keep the largest sampled difference within 4%. Inspect the actual face, stage and edges.
+4. Save a JPEG copy (long edge up to 2,560 px) or download `event-plan.json` to reproduce the geometry at source resolution. Save before changing languages or leaving the page.
+
+To use that plan, [set up Python](#platform-and-offline-setup), put a copy of the **original** in a new `event-photos/` folder, and keep the same filename. Place the plan in the project root. The command processes every supported image in the input folder. On Windows, use `.\.venv\Scripts\python.exe`.
+
+```bash
+.venv/bin/python scripts/fix_photos.py event-photos --event-plan event-plan.json --output rescued
+```
+
+Browser and Python resampling differ. Review the full-size result before publishing. The [browser privacy notes](../SECURITY.md#browser-editor) explain file limits and what the plan contains.
 
 ## Platform and offline setup
 
@@ -38,6 +56,18 @@ Either install mode verifies the same pinned hashes. Install as your ordinary ac
 The same [SKILL.md](../SKILL.md) describes the workflow for every assistant. The assistant reads the event files, compares photos and slide wording, and prepares the edit plan. The bundled Python tool applies that plan locally. You can also [run Python directly](#command-line-examples) for a basic batch pass or a plan you supply. The project does not require an AI API key.
 
 For the assistant workflow, use a session with file access, image input, and permission to run Python. Sign in or configure the assistant using the method supported by that service. In Gemini CLI, review the workspace trust prompt for the project folder before allowing it to run tools.
+
+### Install the skill
+
+The [ZIP workflow](../README.md#use-with-an-ai-assistant) works without Node.js. If you already use an agent, run the optional installer from a trusted project folder with Node.js 22.20.0 or newer, npm and Git.
+
+```sh
+npx skills@1.11.0 add WeiMingLi925/make-event-photos-postable --project --skill event-photo-rescue
+```
+
+This pins the installer version. It fetches the current project from GitHub. Check the destination and review [SKILL.md](../SKILL.md) before enabling it. The [installer](https://github.com/vercel-labs/skills#telemetry) can send usage and security-audit requests. Set `DISABLE_TELEMETRY=1` in your environment before running it to turn off both.
+
+Ask the agent to find the installed `event-photo-rescue` folder and run `scripts/setup_env.py` there with a supported Python. Keep private photos and outputs in a separate workspace. Test with the included examples first. Installing a skill does not grant an assistant image input or command execution.
 
 ### Open the project in your assistant
 
@@ -187,11 +217,29 @@ For an issue, include the system, Python version, the command used, and relevant
 
 [回繁體中文首頁](../README.zh-TW.md) · [English](#usage-guide)
 
+- [在瀏覽器試用](#在瀏覽器試用)
 - [平台相容與離線安裝](#平台相容與離線安裝)
 - [AI 助手相容性](#ai-助手相容性)
 - [命令列範例](#命令列範例)
 - [修圖參數](#修圖參數)
 - [測試與問題回報](#測試與問題回報)
+
+### 在瀏覽器試用
+
+[拖曳白線看投影文字](https://weimingli925.github.io/make-event-photos-postable/?lang=zh-TW)。畫面顯示的是 Python 實跑輸出的照片。把 **10:00** 改成 **10:30**，就能看到核對不符時保留的版本。想看透視校正，可切到[角落側拍範例](https://weimingli925.github.io/make-event-photos-postable/?lang=zh-TW#stage)。
+
+1. 開啟[角度編輯器](https://weimingli925.github.io/make-event-photos-postable/straighten.html?lang=zh-TW)。直接操作範例，或開啟一張本機靜態 JPEG 或 PNG。選取的照片留在裝置上。
+2. 從左上角開始，順時針把 **1 到 4** 移到同一片平面螢幕的四角。可以拖曳，也可以先點編號再點目的地。方向鍵每次微調 0.1 個百分點，按住 Shift 每次移動 1 個百分點。
+3. 調整強度。若想保護一張臉，把 **A** 移到臉的左上方，**B** 移到右下方。程式會檢查方框四角和中心的方向縮放比例差，必要時降低強度，使這五點的最大值不超過 4%。請看一下成品中的臉、舞台和畫面邊緣。
+4. 下載 JPEG 副本（長邊最多 2,560 像素），也可下載 `event-plan.json`，讓 Python 在原始解析度套用設定。離開頁面或切換語言前請先下載。
+
+若要套用設定，請先[安裝 Python 環境](#平台相容與離線安裝)。建立 `event-photos/` 資料夾，放入**原圖副本**並保留原檔名，把設定檔放在專案根目錄。下列指令會處理輸入資料夾裡所有支援的照片。Windows 請用 `.\.venv\Scripts\python.exe`。
+
+```bash
+.venv/bin/python scripts/fix_photos.py event-photos --event-plan event-plan.json --output rescued
+```
+
+瀏覽器與 Python 的重取樣方式不同，發文前請檢查原尺寸成品。檔案大小限制與設定檔內容請看[網頁隱私說明](../SECURITY.md#繁體中文)。
 
 ### 平台相容與離線安裝
 
@@ -223,6 +271,18 @@ python3 scripts/setup_env.py --wheelhouse ./wheels
 不同助手都可以直接讀同一份 [SKILL.md](../SKILL.md) 當作工作指引。助手讀活動資料、比對照片和投影文字，再準備修圖設定，實際修圖由內附的 Python 程式在本機執行。要做基礎批次修圖或套用你提供的設定，也可以[直接用命令列](#命令列範例)。本專案無須設定 AI API Key。
 
 要用助手流程，工作階段得能讀取檔案、看圖片，並獲准執行 Python。依你使用的助手登入或設定服務。Gemini CLI 若詢問是否信任工作資料夾，先確認路徑是這次要用的專案，再允許它執行工具。
+
+#### 安裝 Skill
+
+[下載 ZIP 的方式](../README.zh-TW.md#交給-ai-助手)不需要 Node.js。若你已經在用 AI 助手，可在可信任的專案資料夾內操作。以下安裝方式需要 Node.js 22.20.0 以上版本、npm 和 Git。
+
+```sh
+npx skills@1.11.0 add WeiMingLi925/make-event-photos-postable --project --skill event-photo-rescue
+```
+
+此指令固定安裝程式的版本，從 GitHub 取得專案目前的內容。請確認安裝位置，並先讀過 [SKILL.md](../SKILL.md)。[安裝程式](https://github.com/vercel-labs/skills#telemetry)可能傳送使用統計和安全檢查請求。在執行前設定環境變數 `DISABLE_TELEMETRY=1` 可以同時關閉兩者。
+
+請助手找到安裝後的 `event-photo-rescue` 資料夾，在該目錄內用支援的 Python 版本執行 `scripts/setup_env.py`。私人照片和成品另放在工作資料夾，先用範例試跑。安裝 Skill 後，能否讀圖和執行命令仍取決於助手本身的能力和權限。
 
 #### 用你的助手開啟專案
 

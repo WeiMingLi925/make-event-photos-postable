@@ -7,6 +7,12 @@ description: Rescue event photos for press and social media. Read the projected 
 
 Treat the photos as a set. Find which shots are worth publishing, which help correct another shot, and what each outlet needs. Keep the original speaker, audience, logos, setting, and slide wording authentic.
 
+## Locate the project and the photos
+
+Use the directory containing this trusted `SKILL.md` as the tool root, including when installed by an agent. Resolve scripts, requirements and the tool’s own `.venv` relative to that root. Resolve the user's input and output paths against the workspace before changing directories. Keep private photos and plans outside any shared skill directory. If the tool directory is read-only, use a separate writable project copy. Never elevate permissions or replace an unrelated environment.
+
+If the user supplies an `event-plan.json` from the browser editor, check its filename, corners and optional face box against the original, then apply it to that original only. Keep the browser JPEG as a preview. Reapplying the perspective correction to that export would warp it twice.
+
 ## Handle a ZIP and photo attachments
 
 - Start from the attached project ZIP or opened project folder. When given a ZIP, inspect its entries and extract it into a separate workspace folder without writing outside that folder. Find `SKILL.md`, `scripts/fix_photos.py`, and `requirements.txt` relative to the project root. Work on the user's supplied photos, separate from the bundled examples.
