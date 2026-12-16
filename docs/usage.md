@@ -177,6 +177,8 @@ After setup, run the included tests from the project directory. On Windows use `
 .venv/bin/python -m unittest discover -s tests
 ```
 
+If Node.js 18 or newer is available, run `node --test tests/browser.test.cjs` to check the editor without installing npm packages. The Python tests compare the published examples with fresh exports. They also check the browser plan against the Python tool when Node.js is available.
+
 For an issue, include the system, Python version, the command used, and relevant lines from the JSON report. Remove personal paths and use a photo you have permission to share. For security issues, follow [SECURITY.md](../SECURITY.md).
 
 ---
@@ -358,5 +360,7 @@ JSON 報告也會說明每張照片的處理結果：
 ```bash
 .venv/bin/python -m unittest discover -s tests
 ```
+
+若已安裝 Node.js 18 以上版本，執行 `node --test tests/browser.test.cjs` 即可測試網頁編輯器，無須安裝 npm 套件。Python 測試會重新輸出範例，與網頁展示的成品比對。若有 Node.js，還會將網頁產生的設定交給 Python 測試。
 
 一般問題請附作業系統、Python 版本、執行指令及相關的 JSON 報告內容。先移除個人路徑，照片請用你有權分享的檔案。資安問題依 [SECURITY.md](../SECURITY.md) 回報。

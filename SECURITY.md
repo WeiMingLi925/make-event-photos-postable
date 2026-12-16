@@ -8,6 +8,12 @@ Give an AI assistant access to the project, the event's input folder, and the in
 
 The tool reads the files and folders you supply. It writes separate sRGB copies and omits source EXIF, GPS, XMP, and other application metadata. On macOS and Linux, new output folders and photo files use owner-only permissions (`0700` and `0600`, respectively). On Windows, check the output location's inherited access permissions. Faces, slide contents, and other visible identifying details remain part of the image. Review the images and any filenames or paths in the JSON report before sharing.
 
+## Browser editor
+
+The browser loads the page and public examples from GitHub Pages. Opening a photo gives the editor access to that file. The editor decodes it in the current tab and draws a new JPEG locally. It has no upload endpoint, analytics, or third-party scripts. The hosting provider still receives ordinary page requests.
+
+The editor accepts one still JPEG or PNG up to 24 MiB and 32 megapixels. Each side must be at least 64 pixels, with an aspect ratio up to 6:1. The exported JPEG has a maximum long edge of 2,560 pixels. The optional `event-plan.json` contains the original filename and marked areas. Keep both downloads private until reviewed. Switching languages or reloading clears your edits.
+
 ## Input boundaries
 
 - The tool allows still JPEG, PNG, and WebP images, and limits images to 64 MiB and 32 megapixels. Embedded ICC profiles are capped at 1 MiB.
@@ -24,6 +30,10 @@ For `reference.text_check`, the tool reads one named UTF-8 `.txt` file per refer
 Use GitHub’s **Report a vulnerability** option if private reporting is enabled. Include the relevant command, tool and Python versions, and a short description. If the option is unavailable, ask the maintainer for a private contact in a public issue with a generic title. Keep source photos, secrets, and sensitive details out of public issues. [GitHub reporting instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
 
 ## 繁體中文
+
+網頁會從 GitHub Pages 載入靜態頁面和公開範例，主機仍會收到一般網頁請求。你開啟的照片只在目前分頁解碼，編輯器在裝置上輸出新的 JPEG，沒有照片上傳介面、分析追蹤或第三方腳本。
+
+每次可開啟一張靜態 JPEG 或 PNG，檔案上限 24 MiB、3,200 萬像素，每邊至少 64 像素，長寬比最多 6:1。JPEG 成品長邊最多 2,560 像素。選用的 `event-plan.json` 包含原檔名和標記區域。分享前請檢查兩種下載檔。重新載入或切換語言會清除目前的編輯。
 
 安裝完成後，修圖會在本機離線執行。安裝指令用一般使用者帳號把固定版本套件裝在專案的 `.venv`。預設從 PyPI 安裝，離線時用 `--wheelhouse`。兩種模式都只接受 wheel 二進位套件，並以 `requirements.txt` 中的 SHA-256 雜湊驗證。 [平台相容與離線安裝](docs/usage.md#平台相容與離線安裝)
 

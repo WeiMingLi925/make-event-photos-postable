@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Fix blurry slides and tilted event photos · Make Event Photos Postable</title>
+  <meta name="description" content="Compare the same event photo before and after a slide recovery. Try a free four-corner perspective editor in your browser. No photo upload.">
+  <link rel="canonical" href="https://weimingli925.github.io/make-event-photos-postable/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fix blurry slides and tilted event photos · Make Event Photos Postable">
+  <meta property="og:description" content="Compare the same event photo before and after a slide recovery. Try a free four-corner perspective editor in your browser. No photo upload.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/WeiMingLi925/make-event-photos-postable/main/assets/readme-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="demo/finder.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo/base.css">
+  <script defer src="demo/common.js"></script>
+  <script defer src="demo/compare.js"></script>
+</head>
+<body>
+<header class="shell top">
+  <a class="brand" href="index.html" data-local><img src="demo/finder.svg" width="34" height="34" alt="">Make Event Photos Postable</a>
+  <nav>
+    <a class="nav-tool" data-local href="straighten.html" data-zh="試修自己的照片">Try your photo</a>
+    <a class="language" id="language" href="?lang=zh-TW" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+    <a class="btn ink" href="https://github.com/WeiMingLi925/make-event-photos-postable" target="_blank" rel="noopener">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2.7 2.85 6.05 6.65.85-4.9 4.52 1.35 6.58L12 17.38 6.05 20.7l1.35-6.58L2.5 9.6l6.65-.85Z"/></svg>
+      <span data-zh="到 GitHub 給星">Star on GitHub</span>
+    </a>
+  </nav>
+</header>
+<main class="shell" data-title="活動照投影片拍糊、拍歪怎麼救">
+  <div class="switch" role="group" aria-label="Demo">
+    <button id="slide" aria-pressed="true"><span>01</span><b data-zh="投影片拍糊">Blurry slide</b></button>
+    <button id="stage" aria-pressed="false"><span>02</span><b data-zh="從角落側拍">Tilted stage</b></button>
+  </div>
+  <section class="hero">
+    <div class="story">
+      <div id="intro-slide">
+        <h1><span data-zh="好照片，">Great shot.</span><em data-zh="字卻糊了。">Blurry slide.</em></h1>
+        <p data-zh="遠景拍到了整個會場，近照拍清楚了字。用同一頁的近照把字補回遠景，保留現場投影的色調。">The wide shot has the whole room. The close-up has the words. Borrow the lettering from the same slide and match the light in the room.</p>
+      </div>
+      <div id="intro-stage" hidden>
+        <h1><span data-zh="坐在角落，">Corner seat.</span><em data-zh="還是能拍。">Better angle.</em></h1>
+        <p data-zh="用舞台螢幕的四個角當基準，把斜度從 8.9° 降到 4.5°。只校正一部分，讓前排觀眾也留在畫面裡。">Use the screen’s four corners as a guide. A partial correction takes the top edge from 8.9° to 4.5° off level while keeping the front rows in view.</p>
+      </div>
+      <div class="actions">
+        <a class="btn blue" data-local href="straighten.html"><span data-zh="用自己的照片試拉角度">Straighten your photo</span> <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://github.com/WeiMingLi925/make-event-photos-postable#quick-start" data-zh-link="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/README.zh-TW.md#快速開始" data-zh="取得完整工具">Get the full toolkit</a>
+      </div>
+      <p class="note" data-zh="不必安裝或上傳照片就能拉正角度。同場近照補字需使用本機 Python 工具。">No installation or upload to straighten a photo. Recover slide text with the local Python toolkit.</p>
+    </div>
+    <figure id="viewer" class="viewer detail">
+      <div id="window" class="frame">
+        <img id="after" src="demo/restored.jpg" alt="Recovered slide using the close-up" data-alt="用近照補回投影片文字的成品">
+        <div class="original"><img id="before" src="demo/wide.jpg" alt="Wide shot with simulated projector blur" data-alt="模擬投影模糊的原始遠景"></div>
+        <span id="left-tag" class="tag left" data-zh="原圖">Before</span>
+        <span id="right-tag" class="tag right" data-zh="補字後">Restored</span>
+        <div class="rail" aria-hidden="true"><span>‹ ›</span></div>
+        <input id="split" type="range" aria-label="Before and after comparison" min="0" max="100" value="52">
+      </div>
+      <div class="toolbar">
+        <div class="segments" role="group" aria-label="Comparison">
+          <button id="show-before" aria-pressed="false" data-zh="原圖">Before</button>
+          <button id="compare" aria-pressed="true" data-zh="拖曳對照">Compare</button>
+          <button id="show-after" aria-pressed="false" data-zh="成果">After</button>
+        </div>
+        <button id="zoom" class="link-button" data-zh="看全景 ⤢">Full frame ⤢</button>
+      </div>
+      <figcaption>
+        <span id="caption" data-zh="拖動白線比較。實景會場搭配模擬模糊與虛構議程，合成照由 Python 實跑產生。">Drag the line. Real room, simulated blur and agenda. The composite is a saved Python result.</span>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="proof" id="evidence">
+    <div class="proof-heading">
+      <h2 data-zh="這行字，從哪裡來？">Where did the words come from?</h2>
+      <a href="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/examples/event-plan.json" class="text-link" data-zh="查看實跑設定 ↗">Inspect the edit plan ↗</a>
+    </div>
+    <div class="proof-grid">
+      <figure>
+        <a href="demo/wide.jpg"><img src="demo/wide.jpg" alt="Original wide photo" data-alt="原始全景" width="960" height="432"></a>
+        <figcaption><b>wide.jpg</b><span data-zh="構圖保留原本的會場。">Keep the room and framing.</span></figcaption>
+      </figure>
+      <figure>
+        <a href="demo/closer.jpg"><img src="demo/closer.jpg" alt="The sharper reference says 10:00 Hands-on session" data-alt="近照顯示 10:00 Hands-on session" width="850" height="580"></a>
+        <figcaption><b>closer.jpg</b><span data-zh="近照提供同一頁的字形。">Use the actual strokes from this photo.</span></figcaption>
+      </figure>
+      <div class="test">
+        <div class="row"><b>agenda.txt</b><button id="mismatch" aria-pressed="false" data-zh="改成 10:30 試試">Try 10:30 instead</button></div>
+        <strong><span id="time">10:00</span> Hands-on session</strong>
+        <p id="status" role="status" data-zh="逐行核對成功。議程用來查字，補回的像素來自近照。">Match. The agenda confirms the transcription. The pixels come from the close-up.</p>
+        <a id="back" hidden href="#viewer" data-zh="看這次的結果 ↑">See the skipped edit ↑</a>
+      </div>
+    </div>
+    <p class="credit" data-zh="以上展示兩次實跑的結果。人或助手先抄錄近照文字，Python 再核對議程、檔案雜湊和畫面。程式沒有內建 OCR，公開合成照片時請註明來源。">Both outcomes are saved runs. You or your assistant transcribe the close-up. Python checks the agenda, file hash and image match. It has no built-in OCR. Label published composites.</p>
+    <p class="credit"><a href="https://commons.wikimedia.org/wiki/File:Stage_Ready.jpg">Stage Ready</a> · Status 401 · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> · <span data-zh="加上模擬投影、模糊及合成。">Simulated projection, blur and composite added.</span></p>
+  </section>
+  <section class="proof" id="angle-proof" hidden>
+    <div class="proof-heading"><h2 data-zh="為什麼只拉一半？">Why stop halfway?</h2>
+      <a class="text-link" href="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/docs/usage.md#correct-a-corner-seat-photo" data-zh-link="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/docs/usage.md#校正角落側拍" data-zh="重現這個範例 ↗">Reproduce this edit ↗</a>
+    </div>
+    <p class="body-copy" data-zh="完全拉平螢幕會讓周圍的畫面跟著變形。試試不同強度，留意講者的臉、舞台和照片邊緣，再選一張自然的版本。">A perfectly level screen can cost you the edges of the frame. Try different strengths and check the speaker, the stage and the people near the edges before you choose.</p>
+    <a class="text-link" href="straighten.html" data-local data-zh="試調這張照片的角度 ↗">Try this photo in the editor ↗</a>
+    <p class="credit"><a href="https://commons.wikimedia.org/wiki/File:Plenary_session,_Bucharest,_2_July_2024_(53832190580).jpg">Plenary session, Bucharest, 2 July 2024</a> · Alex Micsik / AGERPRES FOTO · OSCE Parliamentary Assembly · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · <span data-zh="縮放、透視校正與裁切。">Resized, perspective-corrected and cropped.</span></p>
+  </section>
+  <section class="takeaway">
+    <div><h2 data-zh="下次活動，整個資料夾一起修。">Got a whole folder?</h2>
+    <p data-zh="用開源 Python 工具輸出新聞稿照片、社群裁切圖與選片清單。不需要 AI 金鑰。">Get edited copies, four press and social crops per photo, and a pick list. No AI key needed.</p></div>
+    <a class="btn ink" href="https://github.com/WeiMingLi925/make-event-photos-postable" data-zh="到 GitHub 收藏工具 ↗">Save it on GitHub ↗</a>
+  </section>
+</main>
+<footer class="shell">
+  <div><strong>Make Event Photos Postable</strong> · WEI-MING LI</div>
+  <div><a href="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/LICENSE" data-zh="程式碼採 MIT 授權">MIT code</a> · <a href="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/ASSET-LICENSES.md" data-zh="照片來源與授權">Photo credits &amp; licenses</a> · <a href="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/SECURITY.md" data-zh="隱私與安全">Privacy</a></div>
+</footer>
+</body>
+</html>

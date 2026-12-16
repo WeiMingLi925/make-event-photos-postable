@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Straighten a tilted projector screen online · Make Event Photos Postable</title>
+  <meta name="description" content="Choose four corners to straighten a stage or projector screen. Export a JPEG locally, with no account, upload or AI key.">
+  <link rel="canonical" href="https://weimingli925.github.io/make-event-photos-postable/straighten.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Straighten a tilted projector screen online · Make Event Photos Postable">
+  <meta property="og:description" content="Choose four corners to straighten a stage or projector screen. Export a JPEG locally, with no account, upload or AI key.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/WeiMingLi925/make-event-photos-postable/main/assets/readme-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="demo/finder.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo/base.css">
+  <script defer src="demo/common.js"></script>
+  <link rel="stylesheet" href="demo/editor.css">
+  <script defer src="demo/projection.js"></script>
+  <script defer src="demo/image-header.js"></script>
+  <script defer src="demo/editor.js"></script>
+</head>
+<body>
+<header class="shell top">
+  <a class="brand" href="index.html" data-local><img src="demo/finder.svg" width="34" height="34" alt="">Make Event Photos Postable</a>
+  <nav>
+    <a class="nav-tool" data-local href="index.html" data-zh="實跑對照">See examples</a>
+    <a class="language" id="language" href="?lang=zh-TW" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+    <a class="btn ink" href="https://github.com/WeiMingLi925/make-event-photos-postable" target="_blank" rel="noopener">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2.7 2.85 6.05 6.65.85-4.9 4.52 1.35 6.58L12 17.38 6.05 20.7l1.35-6.58L2.5 9.6l6.65-.85Z"/></svg>
+      <span data-zh="到 GitHub 給星">Star on GitHub</span>
+    </a>
+  </nav>
+</header>
+<main class="shell lab" data-title="活動照片透視校正｜在瀏覽器拉正投影">
+  <div class="lab-title">
+    <div>
+      <a class="back" href="index.html" data-local data-zh="← 實跑對照">← Examples</a>
+      <h1 data-zh="拉正投影，保留現場。">Straighten the screen.</h1>
+      <p data-zh="直接用下方範例試，或開啟裝置裡的照片。照片留在瀏覽器，不會上傳。">Try the sample below or open a photo on this device. Your photo stays in your browser.</p>
+    </div>
+    <div class="open-actions">
+      <button type="button" class="btn blue" id="choose" data-zh="開啟本機照片（不上傳）">Open local photo · No upload</button>
+      <input type="file" id="local-photo" accept="image/jpeg,image/png,.jpg,.jpeg,.png" hidden>
+      <button type="button" class="link-button" id="example" data-zh="使用範例">Use sample</button>
+    </div>
+  </div>
+  <p class="note formats" data-zh="支援 JPEG 和 PNG，最大 24 MiB、3,200 萬像素。iPhone 的 HEIC 請先轉成 JPEG。">JPEG or PNG up to 24 MiB and 32 MP. Convert iPhone HEIC files to JPEG first.</p>
+  <noscript>This local editor requires JavaScript. 請啟用 JavaScript 使用本機編輯器。</noscript>
+  <p id="file-error" class="error" role="alert" hidden></p>
+  <div class="editor" id="editor">
+    <section>
+      <div class="sub"><strong data-zh="1　對準投影的四個角">1　Mark the screen</strong>
+        <button id="reset" class="link-button" data-zh="重設">Reset</button>
+      </div>
+      <div class="mat" id="drop">
+        <div id="work">
+          <canvas id="source" width="960" height="640" aria-label="Original photo"></canvas>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="outline" aria-hidden="true">
+            <polygon id="screen"></polygon><rect id="face-box" hidden></rect>
+          </svg>
+          <div id="handles"></div>
+        </div>
+      </div>
+      <div class="editor-controls">
+        <button type="button" id="face" aria-pressed="false" data-zh="＋ 框選要保護的臉">+ Protect a face</button>
+        <span id="filename"></span>
+      </div>
+      <p id="guide" class="note" data-zh="把四個編號拖到投影四角。也可以點選編號再點照片定位，或用方向鍵微調。">Drag each number to a screen corner. You can also select a number, then tap its destination or nudge with the arrow keys.</p>
+    </section>
+    <section>
+      <div class="sub"><strong data-zh="2　檢查校正結果">2　Check the result</strong>
+        <span id="degrees"></span>
+      </div>
+      <div class="mat result">
+        <canvas id="output" width="960" height="640" aria-label="Corrected photo"></canvas>
+        <p id="notice" role="status" hidden></p>
+      </div>
+      <div class="strength">
+        <label for="amount" data-zh="校正強度">Strength</label>
+        <input id="amount" type="range" min="1" max="100" step="1" value="50">
+        <output for="amount" id="amount-value">50%</output>
+      </div>
+      <p id="metric" class="note" aria-live="polite"></p>
+    </section>
+  </div>
+  <div class="deliver">
+    <div><strong id="quality" data-zh="下載校正副本">Save a corrected copy</strong>
+      <p class="note" data-zh="匯出 JPEG 的長邊上限為 2,560 像素。請先檢查人臉和照片邊緣。原檔會保留。">JPEGs are limited to 2,560 px on the long edge. Check faces and edges before sharing. Your original stays intact.</p>
+    </div>
+    <div class="save-actions">
+      <button id="plan" class="btn outline-btn" disabled data-zh="下載 Python 設定">Save Python plan</button>
+      <button id="save" class="btn blue" disabled data-zh="下載 JPEG ↓">Download JPEG ↓</button>
+    </div>
+  </div>
+  <p id="download-note" role="status" hidden></p>
+  <details>
+    <summary data-zh="如何在原尺寸套用設定？">How do I apply this at full resolution?</summary>
+    <p data-zh="下載專案並依 README 完成 Python 安裝。把剛下載的 event-plan.json 放在解壓後的專案根目錄。把原圖複本放進新建的 event-photos 資料夾，維持原檔名。">Download the project and follow the Python setup in the README. Move event-plan.json to the unzipped project root. Put a copy of the original in a new event-photos folder using its original filename.</p>
+    <p data-zh="請在專案目錄下執行以下指令。Windows 可把 .venv/bin/python 換成 .&#92;.venv&#92;Scripts&#92;python.exe。">Run this from the project folder. On Windows, replace .venv/bin/python with .&#92;.venv&#92;Scripts&#92;python.exe.</p>
+    <pre><code>.venv/bin/python scripts/fix_photos.py event-photos --event-plan event-plan.json --output rescued</code></pre>
+    <p data-zh="請使用新的輸出目錄。程式會處理輸入目錄中的所有支援照片。這份設定包含原始檔名、四角座標，以及有選取時的人臉範圍，請私下保管。瀏覽器與 Python 使用不同的重取樣方式，細節可能略有不同。">Use a fresh output folder. The command processes all supported files in the input folder. Keep the plan private. It includes the original filename, corner coordinates and any marked face box. Browser and Python exports use different resampling, so details may differ.</p>
+    <a class="text-link" href="https://github.com/WeiMingLi925/make-event-photos-postable#quick-start" data-zh-link="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/README.zh-TW.md#快速開始" data-zh="查看安裝與使用說明 ↗">Setup and usage guide ↗</a>
+  </details>
+  <details>
+    <summary data-zh="如何保護講者的臉？">What does face protection do?</summary>
+    <p data-zh="手動框住一張臉。工具會檢查方框四角和中心，必要時降低校正強度，盡量讓兩個方向的局部縮放比例差在 4% 以內。這是幾何取樣，無法辨認五官或判斷本人是否自然。">Mark a face by hand. The tool checks the four box corners and center. It can reduce the correction to keep the local ratio between the largest and smallest scale within 4% of 1 at those five points. It measures geometry only. It cannot recognize facial features or judge likeness.</p>
+  </details>
+  <p class="credit"><span data-zh="範例照片">Sample photo</span> · <a href="https://commons.wikimedia.org/wiki/File:Plenary_session,_Bucharest,_2_July_2024_(53832190580).jpg">Plenary session, Bucharest, 2 July 2024</a> · Alex Micsik / AGERPRES FOTO · OSCE Parliamentary Assembly · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · <span data-zh="縮放、校正與裁切。再利用請保留署名及相同授權。">Resized, corrected and cropped. Keep attribution and share adaptations under the same license.</span></p>
+  <section class="takeaway">
+    <div><h2 data-zh="投影片的字也拍糊了？">Blurry lettering, too?</h2>
+      <p data-zh="這頁處理單張透視。下載完整工具，才能用同一場的近照補回文字，並輸出新聞稿和社群裁切圖。">This page handles perspective on one photo. Use the full toolkit to borrow slide detail from a matching close-up and export a set of press and social crops.</p></div>
+    <a class="btn ink" href="https://github.com/WeiMingLi925/make-event-photos-postable" data-zh="到 GitHub 收藏工具 ↗">Get the toolkit on GitHub ↗</a>
+  </section>
+</main>
+<footer class="shell">
+  <div><strong>Make Event Photos Postable</strong> · WEI-MING LI</div>
+  <div><a href="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/LICENSE" data-zh="程式碼採 MIT 授權">MIT code</a> · <a href="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/ASSET-LICENSES.md" data-zh="照片來源與授權">Photo credits &amp; licenses</a> · <a href="https://github.com/WeiMingLi925/make-event-photos-postable/blob/main/SECURITY.md" data-zh="隱私與安全">Privacy</a></div>
+</footer>
+</body>
+</html>
