@@ -6,11 +6,11 @@
 
 > The guy with the iPhone said, “I got it.” The press release goes out in an hour.
 
-**The wide shot has the room. The close-up has the words.** Use both to recover a blurry slide, straighten a tilted screen and export photos for a press release or social post.
+**The wide shot has the room. The close-up has the words. The agenda gives you a way to check.** Give the Python tool one event folder. It looks for a sharper photo of the same slide, checks the wording against the event files and restores the lettering only when the evidence agrees.
 
 [**Try the before-and-after demo**](https://weimingli925.github.io/make-event-photos-postable/) · [**Straighten a photo in your browser**](https://weimingli925.github.io/make-event-photos-postable/straighten.html)
 
-Start with the sample. The browser editor keeps your photo on your device. For slide recovery and batch exports, run Python locally with or without an AI assistant. No API key required for the editor or Python tool.
+Straighten a tilted screen in your browser. Your photo stays on your device. For slide recovery and batch exports, run Python locally with or without an AI assistant. No API key required for the editor or Python tool.
 
 [AI assistant](#use-with-an-ai-assistant) · [Python quick start](#quick-start) · [Examples](#examples) · [Watch on YouTube](#watch-the-project-introduction)
 
@@ -24,7 +24,9 @@ Start with the sample. The browser editor keeps your photo on your device. For s
 
 ```text
 Read SKILL.md and rescue the photos in event-photos/.
-Compare the photos, agenda, and any slides to find matching references.
+Run folder matching first. Check every proposed pair against the photos,
+agenda and any slides. If needed, transcribe the close-up independently.
+Keep the original projection when sources disagree.
 Run the bundled Python tool and save copies in a separate output folder.
 Return one ZIP with a press lead, a room shot, useful social crops, and a
 shortlist. Name any files used to verify wording or supply slide pixels.
@@ -56,7 +58,15 @@ Ask your assistant to use `event-photo-rescue` on your event folder. The skill i
 | The agenda, notes, or deck | The title, wording, and page version to check against the photos. |
 | A sharper shot of the same page or the exact slide export | The pixels used to recover missing projection detail. |
 
-**Same layout, different time?** You or your assistant transcribe the relevant lines from the closer photo. Python [checks those lines against the agenda](docs/usage.md#check-reference-text) and compares the projected images. If a check fails, the tool skips the slide replacement, saves the other edits and flags the photo for review. Check names and numbers before publishing and label any slide composite.
+**Same layout, different time?** Rename `agenda.txt` to `Final schedule.TXT` and the tool still finds it. Change **10:00** to **10:30** and it keeps the original projection. Other corrections and crops still run.
+
+### One folder, no hand-marked corners
+
+1. Put copies of a wide shot, a closer photo and a matching agenda in one folder. The automatic pass looks for a single sharper match by comparing the visible screens. Filenames can change.
+2. The tool reads a [reviewed transcript](examples/sample-event/slide.transcript.json) tied to the close-up’s SHA-256. Without one, a Mac with Swift developer tools can read the slide locally with Vision. On Windows and Linux, you or your assistant provide the transcript. **The agenda never supplies the letters or the transcript.**
+3. The transcript and every supported document must agree line for line, ignoring blank lines. The program also checks the aligned strokes before blending. Conflicting versions, missing evidence or multiple candidate close-ups leave the projection alone.
+
+Use one flat folder with 2–64 photos and UTF-8 `.txt`, `.md`, `.csv` or `.tsv` files for the same page. For a longer program, a PDF or a deck, see the [document and review workflow](docs/usage.md#check-reference-text). Check names and numbers before posting. Label any composite.
 
 ## What you get
 
@@ -124,22 +134,24 @@ Use **CPython 3.11–3.14** and run these commands from the unzipped project fol
 
 ```bash
 python3 scripts/setup_env.py
-.venv/bin/python scripts/fix_photos.py examples/sample-event --event-plan examples/event-plan.json --output ./demo-output
+.venv/bin/python scripts/fix_photos.py examples/sample-event --output ./demo-output
 ```
 
 **Windows PowerShell**
 
 ```powershell
 py -3 scripts/setup_env.py
-.\.venv\Scripts\python.exe scripts/fix_photos.py examples/sample-event --event-plan examples/event-plan.json --output ./demo-output
+.\.venv\Scripts\python.exe scripts/fix_photos.py examples/sample-event --output ./demo-output
 ```
 
-Open `demo-output/wide.jpg` and compare its projection with the original. The JSON printed in the terminal shows `status: saved`, `slide_restored: true`, and `reference_photo: closer.jpg`. Choose a fresh output folder for each run. For your own photos, see the [basic batch pass, reference plans, and correction controls](docs/usage.md#command-line-examples).
+Open `demo-output/wide.jpg`. Look for `reference_photo`, `reference_documents`, `text_verified: true` and `slide_restored: true` in the JSON report. The demo includes an independent [photo transcript](examples/sample-event/slide.transcript.json) so it works offline on every supported platform. It supplies no corner coordinates or photo pair.
+
+**Try to break it.** Copy the sample folder, rename the agenda and change one time. Rerun with a fresh output directory. Look for `reference_rejected` and `slide_restored: false`. For your own photos, [start with a folder](docs/usage.md#basic-pass-on-an-event-folder). Use `--no-auto-reference` for ordinary edits without matching.
 
 ## Privacy, rights, and support
 
 - **Local processing.** After dependency setup, Python runs offline without an AI account or API key. It preserves originals, writes separate sRGB copies, and strips source EXIF, GPS, and XMP metadata. A hosted assistant can send the files it reads to its service. [Security and privacy](SECURITY.md)
-- **Rights.** **WEI-MING LI** licenses the code and documentation under MIT. Example photos and media have separate terms. [MIT License](LICENSE) · [Photo and media credits](ASSET-LICENSES.md)
+- **Rights.** The code and documentation are available under MIT. Example photos and media have separate terms. [MIT License](LICENSE) · [Photo and media credits](ASSET-LICENSES.md)
 - **Support.** For a reproducible issue, include your OS, Python version, and command or steps. Keep private event photos out of public issues. [Tests and reporting](docs/usage.md#tests-and-reporting) · [GitHub Issues](https://github.com/WeiMingLi925/make-event-photos-postable/issues)
 
 If this saved a photo you thought you couldn’t post, give the repo a star. You’ll have it handy for the next event.

@@ -53,7 +53,7 @@ Either install mode verifies the same pinned hashes. Install as your ordinary ac
 
 ## AI assistant compatibility
 
-The same [SKILL.md](../SKILL.md) describes the workflow for every assistant. The assistant reads the event files, compares photos and slide wording, and prepares the edit plan. The bundled Python tool applies that plan locally. You can also [run Python directly](#command-line-examples) for a basic batch pass or a plan you supply. The project does not require an AI API key.
+The same [SKILL.md](../SKILL.md) describes the workflow for every assistant. The assistant reads the event files, compares photos and slide wording, and prepares the edit plan. The bundled Python tool applies that plan locally. You can also [run Python directly](#command-line-examples) to discover matching slides or apply a plan you supply. The project does not require an AI API key.
 
 For the assistant workflow, use a session with file access, image input, and permission to run Python. Sign in or configure the assistant using the method supported by that service. In Gemini CLI, review the workspace trust prompt for the project folder before allowing it to run tools.
 
@@ -119,7 +119,9 @@ Replace `../event-photos` with the folder containing your JPEG, PNG, or WebP ori
 .venv/bin/python scripts/fix_photos.py ../event-photos --output ./rescued
 ```
 
-Output files are saved separately, and processing details appear as JSON in the terminal. Give each new run a fresh output directory.
+Use a fresh output folder. A single input directory starts automatic matching for 2–64 visible JPEG, PNG or WebP photos, without a plan. It compares screen shapes, relative size, sharpness and rectified image detail. A clipped screen, a tiny projection or multiple matching close-ups may need [manual corners](#test-same-folder-references-with-the-bundled-demo). Split larger batches by session. Multiple input directories and single-file runs do not search for siblings.
+
+Use `--no-auto-reference` to skip discovery or `--no-ocr` to disable macOS text recognition while retaining reviewed transcripts. An explicit `--event-plan` controls pairing for the entire batch. Only its designated photos use references. Use a fresh folder for each session and corrections in a separate output folder.
 
 ### Test same-folder references with the bundled demo
 
@@ -131,19 +133,28 @@ To make a plan for your own batch, copy the [demo plan](../examples/event-plan.j
 
 ### Check reference text
 
-Read the closer shot independently or have an assistant transcribe it. Compare it with the visible parts of the wide shot. Python compares image detail and supplied text. It has no built-in OCR. Leave out the reference if you cannot verify the page.
+**Automatic matching.** Give the tool one flat folder containing just the relevant photos and text for a slide. It scans visible UTF-8 `.txt`, `.md`, `.csv` and `.tsv` files regardless of basename or extension case. Plain text and Markdown are compared line by line, including any markup. For CSV and TSV, cells in a row are joined with spaces. All nonempty lines must match, in order, in **each** file. It normalizes Unicode and whitespace, keeping times, punctuation and names intact. A second conflicting copy blocks replacement. Split unrelated sessions before running. Never discard a conflicting revision to force a match.
+
+**How to supply the words independently**
+
+- Without a transcript, macOS can use the [local Vision helper](../scripts/slide_ocr.swift) with Swift from Xcode or Command Line Tools. It only receives the rectified projection. It requests English and Traditional Chinese and can miss text. Review the result at full size.
+- On any platform, read the close-up yourself or ask your assistant. Save one UTF-8 `*.transcript.json` file per close-up next to the photos, following the [example](../examples/sample-event/slide.transcript.json). Use just `photo_sha256` and `lines`, with at least two distinct complete lines from the photo. Never copy the document into the transcript. The hash binds the reviewed text to the photo even after a rename. If transcripts are present but none matches that photo, the tool stops the replacement for review.
+- If you have no transcript yet, run once with `--no-ocr` to find a candidate. Check `reference_candidate.photo`, inspect the photo, and use the reported `photo_sha256` for that file. Save the independent transcription and rerun to a fresh output folder. If no candidate is found, use the reviewed plan below.
+- PDFs, office documents and slides such as PPTX require inspection. Provide a permitted UTF-8 extract of the matching page in a dedicated working folder with the photos. Preserve the original files. The CLI never treats an unreadable file as agreement. Limit text to 1 MiB per file, 4 MiB total and 32 documents including transcripts.
+
+**Reviewed plans.** For a longer agenda, select complete rows from the close-up and verify them against every relevant document before specifying the screen corners. The tool looks for those rows in order, so other sessions can appear in the same agenda.
 
 Use the [demo plan](../examples/event-plan.json) as a template for `reference.text_check`.
 
 - **`lines`** holds the complete lines you read from the photo, in order. Keep each time and title together, e.g. `10:00 Hands-on session`. The check ignores extra whitespace.
-- **`document`** names a UTF-8 `.txt` file in the same folder, up to 1 MiB. For a deck or PDF, save an authorized plain-text extract. If the folder contains `agenda.txt`, a sibling photo requires a text check.
+- **`document`** optionally identifies a preferred text file in the event folder. The same format and size rules apply. If it was renamed, a single remaining document can replace it only after the content matches. Multiple possible replacements require review. No supported text file can be bypassed by omitting `text_check` or naming a different one.
 - **`photo_sha256`** ties the transcription to the reviewed file. Double-check the photo after any change before updating its hash. Run this from the project folder with the actual photo path.
 
 ```bash
 .venv/bin/python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('event-photos/closer.jpg').read_bytes()).hexdigest())"
 ```
 
-If the document conflicts, the reviewed file changes or the images disagree, look for `reference_rejected`. The tool skips the composite and keeps the other edits. With no text check or `agenda.txt`, a visual match alone can allow a composite. Review `reference_warning` and check the text manually. Small changes can escape image comparison. Both messages also appear in `picklist.md` with `--crops`.
+Check `reference_documents`, `reference_transcript` (automatic mode), `text_verified` and `slide_restored`. A text match alone does not authorize a composite. The tool checks local and overall stroke patterns after alignment. `reference_rejected` preserves the projection and allows other corrections. In a document-free folder only, a reviewed plan without `text_check` may rely on image agreement alone and emits `reference_warning`. Review any warning manually. With `--crops`, the pick list also records these decisions.
 
 ### Restore a supplied slide export
 
@@ -268,7 +279,7 @@ python3 scripts/setup_env.py --wheelhouse ./wheels
 
 ### AI 助手相容性
 
-不同助手都可以直接讀同一份 [SKILL.md](../SKILL.md) 當作工作指引。助手讀活動資料、比對照片和投影文字，再準備修圖設定，實際修圖由內附的 Python 程式在本機執行。要做基礎批次修圖或套用你提供的設定，也可以[直接用命令列](#命令列範例)。本專案無須設定 AI API Key。
+不同助手都可以直接讀同一份 [SKILL.md](../SKILL.md) 當作工作指引。助手讀活動資料、比對照片和投影文字，再準備修圖設定，實際修圖由內附的 Python 程式在本機執行。要自動配對同頁投影或套用你提供的設定，也可以[直接用命令列](#命令列範例)。本專案無須設定 AI API Key。
 
 要用助手流程，工作階段得能讀取檔案、看圖片，並獲准執行 Python。依你使用的助手登入或設定服務。Gemini CLI 若詢問是否信任工作資料夾，先確認路徑是這次要用的專案，再允許它執行工具。
 
@@ -333,7 +344,9 @@ examples/sample-event 裡的 wide.jpg 和 closer.jpg，告訴我近照上的標�
 .venv/bin/python scripts/fix_photos.py ../event-photos --output ./rescued
 ```
 
-成品分開儲存，終端機會列出 JSON 處理報告。每次重跑請用新的輸出資料夾。
+請使用新的輸出資料夾。單一資料夾裡有 2–64 張可見的 JPEG、PNG 或 WebP 照片時，程式會比較螢幕外形、大小、清晰度及拉正後的投影細節，不需要預先指定檔名和座標。如果投影被切到、畫面太小或找到多張近照，可改用[人工確認的四角設定](#試跑同場照片互補)。超過上限請依場次分批。一次指定多個資料夾或單獨指定照片時，不會跨檔搜尋。
+
+加上 `--no-auto-reference` 可略過搜尋。加上 `--no-ocr` 只關閉 macOS 讀字，仍能用已核對的轉錄檔。指定 `--event-plan` 時，整批依設定檔配對，只讓指定的照片使用參照。不同場次分開處理，成品另存新資料夾。
 
 #### 試跑同場照片互補
 
@@ -345,19 +358,28 @@ examples/sample-event 裡的 wide.jpg 和 closer.jpg，告訴我近照上的標�
 
 #### 核對近照文字
 
-先由你或助手直接讀近照，抄下文字，再對照遠景裡還看得清楚的部分。Python 會比對影像細節和你提供的文字，沒有內建 OCR。無法確認是哪一頁時，請略過這份參照。
+**自動配對。** 把相關照片和同頁的文字放在同一層。程式依副檔名搜尋可見的 UTF-8 `.txt`、`.md`、`.csv`、`.tsv`，不限定檔名或副檔名大小寫。純文字與 Markdown 逐行比對，包含原有標記。CSV 和 TSV 的同列欄位用空格連接。每一份文件都要符合所有非空白行的內容與順序。只統一 Unicode 和空白，保留時間、標點與人名。另一份版本有衝突就不合成。不同場次請分開處理，遇到版本衝突請先查證。
+
+**從照片獨立取得文字**
+
+- 沒有轉錄檔時，macOS 可用 Xcode 或 Command Line Tools 提供的 Swift 執行[本機 Vision 讀字](../scripts/slide_ocr.swift)。只傳入拉正後的投影區域，指定英文和繁體中文。讀字可能有漏，請放大檢查。
+- 任何平台都可以由你或助手直接讀近照。每張近照在同一個資料夾存一份 UTF-8 `*.transcript.json`，照[範例](../examples/sample-event/slide.transcript.json)只填 `photo_sha256` 與 `lines`，從近照逐行轉錄，至少兩行相異的完整文字。不要拿議程當轉錄。雜湊讓程式在照片改名後仍能找到同一份檔案。若已有轉錄檔卻沒有相符的雜湊，會停止該次合成並提示複查。
+- 還沒轉錄時，可先加 `--no-ocr` 找候選照片。打開 `reference_candidate.photo` 確認畫面，採用報告列出的 `photo_sha256`。存好獨立轉錄後，換新的輸出資料夾再跑。找不到候選時改用下方人工設定。
+- PDF、Office 文件及 PPTX 等簡報須先檢查，將獲准使用的相符頁面另存 UTF-8 文字副本，和照片放在專用工作資料夾，保留原始文件。讀不到文件時不會視為通過。每檔 1 MiB，總計 4 MiB，含轉錄最多 32 份。
+
+**人工確認的設定。** 議程涵蓋整天時，可從近照抄錄完整文字行，逐份對照相關文件後指定四角。程式要求這些文字依序出現，同一份議程可以包含其他場次。
 
 依照[示範設定檔](../examples/event-plan.json)填寫 `reference.text_check`。
 
 - **`lines`** 依序填入從近照讀到的完整文字行。時間和標題放在同一行，例如 `10:00 Hands-on session`。比對會忽略多餘空白。
-- **`document`** 填入同一資料夾內的 UTF-8 純文字檔名，副檔名為 `.txt`，上限 1 MiB。簡報或 PDF 可將獲准使用的段落另存為純文字。資料夾有 `agenda.txt` 時，使用同場近照就必須設定文字核對。
+- **`document`** 可指定同一資料夾內優先核對的文字檔，格式與大小限制同上。原檔名失效時，只有一份候選且內容相符才會改用新檔名。多份候選需要複查。省略 `text_check` 或指定不同的檔名，都不能略過其他支援的文字檔。
 - **`photo_sha256`** 確認文字對應的是看過的那個檔案。照片更動後，請重新核對內容再更新雜湊值。從專案資料夾執行以下指令，將路徑換成實際的近照。
 
 ```bash
 .venv/bin/python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('event-photos/closer.jpg').read_bytes()).hexdigest())"
 ```
 
-文件內容不符、已核對的檔案有變動或畫面比對未通過，報告會列出 `reference_rejected`。程式會跳過合成並保留其他修正。沒有設定文字核對且資料夾沒有 `agenda.txt` 時，畫面吻合就可能合成，請查看 `reference_warning` 並人工複核文字。影像比對仍可能漏掉細微差異。加上 `--crops` 後，兩種提醒也會列在 `picklist.md`。
+請看 `reference_documents`、自動模式的 `reference_transcript`、`text_verified` 和 `slide_restored`。文字吻合之後還要檢查對齊畫面的整體和局部筆畫。看到 `reference_rejected` 表示保留原投影，其他修正可繼續。只有在沒有支援文件的資料夾中，人工設定未提供 `text_check` 時才可能只靠影像合成，並出現 `reference_warning`。請人工核對。加上 `--crops` 後，提醒也會寫進選圖清單。
 
 #### 使用原始投影片匯出檔
 

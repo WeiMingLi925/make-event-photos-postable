@@ -23,7 +23,9 @@ The editor accepts one still JPEG or PNG up to 24 MiB and 32 megapixels. Each si
 
 This is a local editing tool. If you integrate it into a service that accepts arbitrary uploads, decode images in an isolated worker with bounded memory, CPU and execution time. Keep your work directories private and use a separate output folder.
 
-For `reference.text_check`, the tool reads one named UTF-8 `.txt` file per reference in the event folder (up to 1 MiB, no paths, dotfiles or symbolic links). The plan can contain transcribed slide text. Keep it private along with the input photos.
+Use a dedicated working folder with only relevant inputs. Folder runs skip dotfiles and subdirectories. A single folder of 2–64 photos enables automatic projection matching by default. Use `--no-auto-reference` for an ordinary batch. Reviewed plans and automatic references both check visible UTF-8 TXT, Markdown, CSV and TSV documents in that folder, regardless of basename. A suspected credential file, a linked document, an unreadable or oversized file, or a recognized office document needing extraction blocks same-folder replacement. These safeguards cannot identify every private file. Never mix secrets into the event folder.
+
+Allow up to 32 documents including `*.transcript.json`, each text file up to 1 MiB and 4 MiB combined. Automatic mode accepts a reviewed transcription bound to the close-up's SHA-256. A digest detects changed bytes but cannot authenticate an untrusted transcript. Only include trusted transcripts. On macOS with developer tools, absent a transcript, the program can invoke the bundled Swift helper through the system Swift executable. It passes a bounded projection PNG over stdin to local Vision. Use `--no-ocr` to disable this. Keep filenames, hashes, plans and transcripts private. The JSON report contains file references and status, without document bodies.
 
 ## Reporting
 
@@ -43,6 +45,8 @@ Use GitHub’s **Report a vulnerability** option if private reporting is enabled
 
 工具只接受靜態 JPEG、PNG、WebP，每張上限 64 MiB、3,200 萬像素，ICC 上限 1 MiB。資料夾只掃最上層並略過符號連結。JSON 設定檔上限 1 MiB，會拒絕重複鍵和未支援的欄位，參照必須是同資料夾的另一張原圖。每種可重複區域每張上限 32 個。輸出資料夾須分開，已存在的輸出檔會保留。
 
-每份 `reference.text_check` 只讀取活動資料夾中指定的 UTF-8 `.txt` 檔，大小上限 1 MiB，不接受路徑、點號開頭的檔名或符號連結。設定檔可能含有逐行抄錄的投影內容，請和原圖一樣妥善保管。
+請只放入本場次獲准使用的資料。資料夾模式略過點號開頭的檔案及子目錄。單一資料夾有 2–64 張照片時，預設自動比對投影。加上 `--no-auto-reference` 可只做一般修圖。人工設定和自動配對都會核對同層可見的 UTF-8 TXT、Markdown、CSV、TSV 文件，不限定檔名。疑似含憑證的文件、連結、讀取失敗、檔案過大，以及需要先擷取文字的常見辦公室文件都會阻止同場投影合成。程式無法辨認所有私人檔案，請勿混入機密。
+
+文件含 `*.transcript.json` 最多 32 份，每份文字檔上限 1 MiB、合計 4 MiB。自動模式使用以近照 SHA-256 綁定的轉錄。雜湊可偵測檔案變動，無法證明轉錄者可信，請只使用可信的轉錄。安裝開發工具的 Mac 沒有轉錄檔時，可透過系統 Swift 執行內附程式，僅透過標準輸入將限制大小的投影區 PNG 交給本機 Vision。加上 `--no-ocr` 可停用。JSON 報告只列檔案參照與狀態，不列文件內文。請妥善保管檔名、雜湊、設定與轉錄檔。
 
 如果要在網站接收外部上傳，請把解碼放在有記憶體、CPU 和執行時間限制的隔離程序。若發現漏洞，請使用 GitHub 的私人通報功能。若未啟用，可在公開 Issue 單純詢問聯絡途徑。 [GitHub 私人通報說明](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)

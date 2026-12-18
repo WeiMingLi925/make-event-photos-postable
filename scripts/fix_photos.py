@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import subprocess
 import sys
 from unicodedata import normalize
 
@@ -28,6 +29,17 @@ except (ImportError, OSError) as error:
     ) from None
 
 
+if __package__:
+    from . import event_match
+    from .event_files import (EventFiles, MAX_PLAN_BYTES, ReferenceMismatch, open_regular_file,
+                              unique_plan_object, validate_text_check)
+else:
+    import event_match
+    from event_files import (EventFiles, MAX_PLAN_BYTES, ReferenceMismatch, open_regular_file,
+                             unique_plan_object, validate_text_check)
+
+
+MAX_SCAN_PHOTOS = 64
 FORMATS = {".jpeg": "JPEG", ".jpg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_PIXELS = 32_000_000
@@ -45,22 +57,12 @@ CROPS = (
     ("square_1x1", 1.0, (1080, 1080), "Square post on any channel"),
     ("link_1.91x1", 1.91, (1200, 628), "LinkedIn or Facebook landscape post, link preview"),
 )
-MAX_PLAN_BYTES = 1024 * 1024
 MAX_REPEATED_REGIONS = 32
 SAVE_OPTIONS = {"JPEG": {"quality": 95, "subsampling": 0}, "WEBP": {"quality": 95}}
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
 
 
-class ReferenceMismatch(ValueError):
-    """The target does not show enough matching slide detail."""
-
-
-def open_regular_file(path, flags):
-    flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-    return os.open(path, flags, 0o600)
-
-
-def open_photo(path, expected_sha256=None):
+def open_photo(path, expected_sha256=None, *, with_digest=False):
     expected_format = FORMATS[path.suffix.lower()]
     if path.is_symlink():
         raise ValueError("symbolic link")
@@ -70,14 +72,18 @@ def open_photo(path, expected_sha256=None):
             raise ValueError("not a regular file")
         if info.st_size > MAX_FILE_BYTES:
             raise ValueError("file exceeds 64 MiB")
-        if expected_sha256 is not None:
+        if expected_sha256 is not None or with_digest:
             # Decode exactly the bytes the transcription was checked against.
             contents = data.read(MAX_FILE_BYTES + 1)
-            if hashlib.sha256(contents).hexdigest() != expected_sha256:
+            if len(contents) > MAX_FILE_BYTES:
+                raise ValueError("file exceeds 64 MiB")
+            digest = hashlib.sha256(contents).hexdigest()
+            if expected_sha256 is not None and digest != expected_sha256:
                 raise ReferenceMismatch("reference photo changed since transcription; check the slide again")
             data = io.BytesIO(contents)
         with Image.open(data, formats=[expected_format]) as source:
-            return decode_photo(source, expected_format)
+            photo = decode_photo(source, expected_format)
+            return (photo, digest) if with_digest else photo
 
 
 def decode_photo(source, expected_format):
@@ -1054,15 +1060,6 @@ def numeric_values(values, length=None):
             and all(type(number) in (int, float) and -1e6 < number < 1e6 for number in values))
 
 
-def unique_plan_object(pairs):
-    settings = {}
-    for key, value in pairs:
-        if key in settings:
-            raise ValueError("event plan contains a duplicate JSON key")
-        settings[key] = value
-    return settings
-
-
 def read_event_plan(path, originals):
     if path.is_symlink():
         raise ValueError("event plan must not be a symbolic link")
@@ -1077,48 +1074,6 @@ def read_event_plan(path, originals):
     if not isinstance(plan, dict) or not plan.keys() <= originals.keys():
         raise ValueError("event plan keys must be names of photos in the input folder")
     return plan
-
-
-def validate_text_check(check):
-    if not isinstance(check, dict) or check.keys() != {"document", "lines", "photo_sha256"}:
-        raise ValueError("reference.text_check requires document, lines and photo_sha256")
-    name = check["document"]
-    if (not isinstance(name, str) or name.startswith(".") or not name.lower().endswith(".txt")
-            or any(char in name for char in ("/", "\\", ":", "\x00"))):
-        raise ValueError("text_check.document must be a plain .txt filename in the event folder")
-    lines = check["lines"]
-    if (not isinstance(lines, list) or not lines
-            or any(not isinstance(line, str) or not line.strip() or len(line.splitlines()) != 1
-                   for line in lines)):
-        raise ValueError("text_check.lines must contain complete, nonempty slide lines")
-    if not isinstance(check["photo_sha256"], str) or not re.fullmatch("[0-9a-f]{64}", check["photo_sha256"]):
-        raise ValueError("text_check.photo_sha256 must be the lowercase SHA-256 of the reference photo")
-
-
-def verify_slide_text(folder, check):
-    """Compare independently transcribed slide rows with the current event document."""
-    document = folder / check["document"]
-    try:
-        if document.is_symlink() or not document.is_file():
-            raise ReferenceMismatch("text check needs a regular document in the event folder")
-        with open(document, "rb", opener=open_regular_file) as source:
-            if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
-                raise ReferenceMismatch("text check needs a regular document")
-            data = source.read(MAX_PLAN_BYTES + 1)
-        if len(data) > MAX_PLAN_BYTES:
-            raise ReferenceMismatch("text check document exceeds 1 MiB")
-        text = data.decode("utf-8-sig")
-    except (OSError, UnicodeDecodeError) as error:
-        raise ReferenceMismatch("cannot read the UTF-8 text check document") from error
-
-    def normalized(line):
-        return " ".join(normalize("NFC", line).split())
-
-    # Keep the time and title together. A matching time elsewhere is insufficient.
-    rows = (normalized(line) for line in text.splitlines())
-    for number, line in enumerate(check["lines"], 1):
-        if normalized(line) not in rows:
-            raise ReferenceMismatch(f"slide line {number} conflicts with or is missing from the event document")
 
 
 def event_job(base, filename, recipe, originals):
@@ -1159,6 +1114,102 @@ def event_job(base, filename, recipe, originals):
     return job, (originals[reference["photo"]], reference["quad"], reference.get("text_check"))
 
 
+def discover_references(paths, reports):
+    """Compare visible originals within one folder. Never break a tie by filename."""
+    if len(paths) > MAX_SCAN_PHOTOS:
+        for report in reports.values():
+            report["reference_warning"] = f"Over {MAX_SCAN_PHOTOS} photos. Split the event or use --event-plan."
+        return {}
+    screens, digests = {}, {}
+    for path in paths:
+        try:
+            photo, digest = open_photo(path, with_digest=True)
+            screens[path] = event_match.describe(photo)
+            digests[path] = digest
+            del photo
+        except (OSError, ValueError, Image.DecompressionBombError, ImageCms.PyCMSError, cv2.error):
+            reports[path]["reference_warning"] = "Could not inspect this photo for slide matches."
+    matches = {}
+    for target, view in screens.items():
+        if not view:
+            continue
+        candidates = []
+        for path, other in screens.items():
+            if path == target or not other or digests[path] == digests[target]:
+                continue
+            match = event_match.match(view, other)
+            if match:
+                candidates.append((path, match))
+        report = reports[target]
+        if len(candidates) > 1:
+            report["reference_candidates"] = [path.name for path, _ in candidates]
+            report["reference_rejected"] = "multiple close-ups match; select the right page with --event-plan"
+        elif candidates:
+            path, match = candidates[0]
+            report["reference_candidate"] = {
+                "photo": path.name, "photo_sha256": digests[path],
+                "target_sha256": digests[target],
+                "quad": match["quad"], "target_quad": match["target_quad"],
+            }
+            matches[target] = (path, match["quad"], None)
+    return matches
+
+
+def vision_lines(slide):
+    """Only pass a bounded projection to the bundled reader, never the agenda or paths."""
+    helper = Path(__file__).resolve().with_name("slide_ocr.swift")
+    if (sys.platform != "darwin" or helper.is_symlink() or not helper.is_file()
+            or not Path("/usr/bin/swift").is_file()):
+        return None
+    try:
+        if subprocess.run(["/usr/bin/xcode-select", "-p"], cwd=helper.parent, timeout=5,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+            return None
+        data = io.BytesIO()
+        Image.fromarray(thumbnail(slide, 2000)).save(data, format="PNG")
+        result = subprocess.run(["/usr/bin/swift", str(helper)], cwd=helper.parent,
+                                input=data.getvalue(), capture_output=True, timeout=90, check=True)
+        lines = json.loads(result.stdout)
+        if isinstance(lines, list) and len(lines) >= 2 and all(isinstance(s, str) and s.strip() for s in lines):
+            return lines
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def checked_slide(reference, files, report, use_ocr):
+    """Share the document policy across inferred pairs and explicitly planned pairs."""
+    source, corners, check = reference
+    report["reference_photo"] = source.name
+    files.preflight(report)
+    candidate = report.get("reference_candidate")
+    if candidate:
+        if not files.documents:
+            raise ReferenceMismatch("automatic matches need an event document; verify the page before blending")
+        digest = candidate["photo_sha256"]
+        reviewed = files.transcript(digest)
+        if reviewed:
+            check, report["reference_transcript"] = reviewed
+        elif files.transcripts:
+            raise ReferenceMismatch("no reviewed transcript matches the close-up hash")
+    else:
+        digest = check["photo_sha256"] if check else None
+    try:
+        slide = extract_reference_slide(open_photo(source, digest), corners)
+    except ReferenceMismatch:
+        raise
+    except (OSError, ValueError, Image.DecompressionBombError, ImageCms.PyCMSError, cv2.error) as error:
+        raise ReferenceMismatch("cannot read the reference slide") from error
+    if candidate and not check and use_ocr:
+        lines = vision_lines(slide)
+        if lines:
+            check = {"lines": lines, "photo_sha256": digest}
+            report["reference_transcript"] = "macOS Vision"
+    if check or files.documents:
+        files.verify(check, report)
+    return slide
+
+
 def should_find_faces(options):
     return not options.no_faces and options.subject is None and not options.preserve_face
 
@@ -1171,6 +1222,10 @@ def main():
                         help="gently match exposure within photos with comparable lighting")
     parser.add_argument("--event-plan", type=Path,
                         help="one folder: JSON mapping photo names to settings and optional sibling references")
+    parser.add_argument("--no-auto-reference", action="store_true",
+                        help="use a plain batch pass without finding sibling slide references")
+    parser.add_argument("--no-ocr", action="store_true",
+                        help="skip local macOS Vision, still use reviewed photo transcripts")
     parser.add_argument("--keep-color", action="store_true", help="skip white-balance adjustment")
     parser.add_argument("--no-straighten", action="store_true", help="skip automatic rotation and crop")
     parser.add_argument("--no-faces", action="store_true", help="skip local face lightening")
@@ -1215,6 +1270,8 @@ def main():
             f"Pillow {pillow_version} is installed. Safe EXIF parsing requires Pillow 13.0.0 "
             "or newer stable. Follow the README quick start to install the pinned packages."
         )
+    if args.no_auto_reference and args.event_plan is not None:
+        parser.error("--no-auto-reference cannot be combined with --event-plan")
     if args.event_plan is None:
         validate_options(parser, args)
     else:
@@ -1234,6 +1291,8 @@ def main():
             parser.error(f"input does not exist: {entry}")
         candidates = sorted(entry.iterdir()) if entry.is_dir() else [entry]
         for path in candidates:
+            if entry.is_dir() and path.name.startswith("."):
+                continue
             if not path.is_symlink() and path.is_file() and path.suffix.lower() in FORMATS:
                 paths.setdefault(path.resolve(), path)
             elif not entry.is_dir():
@@ -1267,6 +1326,14 @@ def main():
                 parser.error(f"event plan for {path.name}: {error}")
             validate_options(parser, job, from_reference=reference is not None)
             jobs[path] = job, reference
+    reports = {path: {} for path in paths.values()}
+    if (args.event_plan is None and not args.no_auto_reference and len(args.inputs) == 1
+            and args.inputs[0].is_dir() and len(paths) > 1):
+        for path, reference in discover_references(paths.values(), reports).items():
+            job = copy(args)
+            job.slide_quad = reports[path]["reference_candidate"]["target_quad"]
+            jobs[path] = job, reference
+    evidence = EventFiles(args.inputs[0]) if any(ref for _, ref in jobs.values()) else None
     try:
         output.mkdir(mode=0o700, parents=True, exist_ok=True)
     except OSError as error:
@@ -1295,7 +1362,7 @@ def main():
 
     results = []
     for path, (options, reference) in jobs.items():
-        result = {"file": str(path)}
+        result = {"file": str(path), **reports[path]}
         destination = output / path.name
         try:
             if destination.exists():
@@ -1304,18 +1371,16 @@ def main():
                 raise ValueError(unreadable[path])
             slide = open_photo(options.slide) if options.slide is not None else None
             local_detector = detector if should_find_faces(options) else None
-            original = open_photo(path)
+            candidate = result.get("reference_candidate")
+            if candidate:
+                original, digest = open_photo(path, with_digest=True)
+            else:
+                original = open_photo(path)
             try:
+                if candidate and digest != candidate["target_sha256"]:
+                    raise ReferenceMismatch("target changed since discovery; review the new photo")
                 if reference is not None:
-                    reference_path, reference_quad, check = reference
-                    result["reference_photo"] = reference_path.name
-                    if check is not None:
-                        result["reference_document"] = check["document"]
-                        verify_slide_text(path.parent, check)
-                    elif (path.parent / "agenda.txt").exists():
-                        raise ReferenceMismatch("agenda.txt is present; verify the slide with reference.text_check")
-                    digest = check["photo_sha256"] if check else None
-                    slide = extract_reference_slide(open_photo(reference_path, digest), reference_quad)
+                    slide = checked_slide(reference, evidence, result, not args.no_ocr)
                 correction = correct(original, options, local_detector, midpoint, slide,
                                      from_reference=reference is not None)
             except ReferenceMismatch as error:

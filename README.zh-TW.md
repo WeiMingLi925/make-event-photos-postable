@@ -6,11 +6,11 @@
 
 > 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，回來的照片投影歪了，講者又太暗。
 
-**遠景拍到了整個會場，近照拍清楚了字。** 用同場同一頁的近照補回投影文字，拉正拍歪的螢幕，輸出新聞稿和社群需要的照片。
+**遠景有全場，近照有清楚的字，議程能核對場次與時間。** 把同一場活動的檔案放進一個資料夾，Python 會找出拍得更清楚的同頁投影。文字和畫面都核對通過，才用近照補回遠景的字跡。
 
 [**拖曳看修圖前後**](https://weimingli925.github.io/make-event-photos-postable/?lang=zh-TW) · [**在瀏覽器拉正照片**](https://weimingli925.github.io/make-event-photos-postable/straighten.html?lang=zh-TW)
 
-可以直接用範例試，自己開啟的照片也只留在裝置上。要用同場近照補字或批次輸出，請在本機執行 Python，可自行操作或交給 AI 助手。網頁編輯器和 Python 工具都不需要 API Key。
+可以先在瀏覽器拉正傾斜的投影，開啟的照片會留在裝置上。要用同場近照補字或批次輸出，請在本機執行 Python，可自行操作或交給 AI 助手。網頁編輯器和 Python 工具都不需要 API Key。
 
 [交給 AI 助手](#交給-ai-助手) · [直接用 Python](#快速開始) · [實跑範例](#實跑範例) · [看中文介紹影片](https://youtu.be/AZN64FjBwF0)
 
@@ -24,7 +24,8 @@
 
 ```text
 請讀 SKILL.md，幫我救 event-photos/ 裡的照片。
-比對同場照片、議程和簡報，找出適合的參考檔案。
+先執行資料夾自動配對，逐組對照活動照片、議程和簡報。
+需要時請直接從近照逐行轉錄。來源有衝突就保留原投影。
 執行內附的 Python 工具，把成品存到另一個資料夾。
 請給我一個 ZIP，包含新聞稿主圖、現場全景、適合的社群裁切
 和選圖清單。列出哪些檔案用來核對文字，哪些提供投影上的字跡。
@@ -56,7 +57,15 @@ npx skills@1.11.0 add WeiMingLi925/make-event-photos-postable --project --skill 
 | 議程、筆記或簡報 | 核對照片裡的標題、字句和頁面版本。 |
 | 同頁拍得更清楚的近照，或原始投影片匯出檔 | 提供修復投影細節需要的像素。 |
 
-**版面一樣，時間卻對不上？** 你或助手先從近照逐行抄下要核對的文字。Python 會[逐行比對議程](docs/usage.md#核對近照文字)，也會比對兩張照片的投影畫面。核對未通過時，工具會跳過投影片合成，保留其他修圖成果，並標記這張照片供你複查。發布前請再確認人名、數字，並標明有合成投影片的照片。
+**同一頁，時間卻對不上？** 把 `agenda.txt` 改名為 `活動定稿.TXT`，程式照樣會找到。把 **10:00** 改成 **10:30**，程式就保留原投影，其他修正與裁切照常進行。
+
+### 放進同一個資料夾，免畫投影四角
+
+1. 把遠景、近照和同頁議程的副本放在一起。程式根據投影畫面尋找唯一一張更清楚的近照，照片改名也能配對。
+2. 程式會找[核對過的近照轉錄檔](examples/sample-event/slide.transcript.json)，用 SHA-256 確認照片相符。沒有轉錄檔時，裝有 Swift 開發工具的 Mac 可以透過 Vision 在本機讀字。Windows 和 Linux 由你或助手提供轉錄檔。**議程只用來核對，轉錄和補字的像素都來自近照。**
+3. 自動模式會逐行比對每份支援的文字文件。所有非空白行內容和順序都相符，且對齊後的筆畫也吻合，才會合成。有多份議程互相矛盾、缺少證據或多張近照難以取捨，就保留原投影。
+
+一個資料夾放 2–64 張照片和同頁的 UTF-8 `.txt`、`.md`、`.csv` 或 `.tsv`，不掃子資料夾。完整大會議程、PDF 或簡報請看[文件核對與複查流程](docs/usage.md#核對近照文字)。發布前請再確認人名和數字，並標明合成照。
 
 ## 輸出內容
 
@@ -121,22 +130,24 @@ npx skills@1.11.0 add WeiMingLi925/make-event-photos-postable --project --skill 
 
 ```bash
 python3 scripts/setup_env.py
-.venv/bin/python scripts/fix_photos.py examples/sample-event --event-plan examples/event-plan.json --output ./demo-output
+.venv/bin/python scripts/fix_photos.py examples/sample-event --output ./demo-output
 ```
 
 **Windows PowerShell**
 
 ```powershell
 py -3 scripts/setup_env.py
-.\.venv\Scripts\python.exe scripts/fix_photos.py examples/sample-event --event-plan examples/event-plan.json --output ./demo-output
+.\.venv\Scripts\python.exe scripts/fix_photos.py examples/sample-event --output ./demo-output
 ```
 
-打開 `demo-output/wide.jpg`，跟原圖比較投影。終端機印出的 JSON 報告會列出 `status: saved`、`slide_restored: true` 和 `reference_photo: closer.jpg`。重跑時請用新的輸出資料夾。要處理自己的照片，可以看[基礎批次修圖、參照設定與修圖參數](docs/usage.md#命令列範例)。
+打開 `demo-output/wide.jpg`，並在 JSON 報告確認 `reference_photo`、`reference_documents`、`text_verified: true` 與 `slide_restored: true`。範例內附獨立的[近照轉錄檔](examples/sample-event/slide.transcript.json)，各支援平台都能離線試跑。檔案裡沒有配對名單或投影座標。
+
+**試著讓程式拒絕合成。** 複製範例資料夾，把議程改名並改掉一個時間，換新的輸出資料夾再跑一次。報告會出現 `reference_rejected` 和 `slide_restored: false`。自己的照片可以[直接用資料夾試跑](docs/usage.md#基礎批次修圖)，加上 `--no-auto-reference` 可只做一般修正。
 
 ## 隱私、授權與問題回報
 
 - **本機修圖。** Python 工具安裝完成後可離線使用，無須 AI 帳戶或 API Key。程式會保留原圖，輸出獨立的 sRGB 副本，移除來源 EXIF、GPS 和 XMP。若交給雲端助手，它讀到的檔案可能會傳給服務商。 [資安與隱私](SECURITY.md#繁體中文)
-- **授權。** **WEI-MING LI** 以 MIT 授權釋出程式和文件。各範例照片、影片與動圖各有使用條款。 [MIT 授權](LICENSE) · [素材來源與使用條款](ASSET-LICENSES.md#繁體中文)
+- **授權。** 程式和文件採用 MIT 授權。各範例照片、影片與動圖各有使用條款。 [MIT 授權](LICENSE) · [素材來源與使用條款](ASSET-LICENSES.md#繁體中文)
 - **回報。** 遇到可重現的問題，請附作業系統、Python 版本和操作指令或步驟。私人活動照片請留在工作區。 [測試與問題回報](docs/usage.md#測試與問題回報) · [GitHub Issues](https://github.com/WeiMingLi925/make-event-photos-postable/issues)
 
 如果它幫你救回一張原本發不了的活動照，歡迎點個星星，下次接到照片就找得到。
