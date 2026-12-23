@@ -1,5 +1,6 @@
 ---
 name: event-photo-rescue
+license: LicenseRef-MITNC-1.0 (see LICENSE)
 description: Rescue event photos for press and social media. Automatically find closer photos of projected slides, check text against same-folder agendas even after a rename, and correct lighting, perspective and crops locally.
 ---
 
