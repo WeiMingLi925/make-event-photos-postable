@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/WeiMingLi925/make-event-photos-postable/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WeiMingLi925/make-event-photos-postable/actions/workflows/ci.yml)
 
-[English](README.md) · [下載 ZIP](https://github.com/WeiMingLi925/make-event-photos-postable/archive/refs/heads/main.zip) · [使用指南](docs/usage.md#繁體中文)
+[English](README.md) · [下載 ZIP](https://github.com/WeiMingLi925/make-event-photos-postable/archive/refs/heads/main.zip) · [使用指南](docs/usage.md#繁體中文) · [MIT + NO CLAUDE](LICENSE)
 
 > 拿 iPhone 的同事說「我來拍」。一小時後要發新聞稿，回來的照片投影歪了，講者又太暗。
 
@@ -147,7 +147,8 @@ py -3 scripts/setup_env.py
 ## 隱私、授權與問題回報
 
 - **本機修圖。** Python 工具安裝完成後可離線使用，無須 AI 帳戶或 API Key。程式會保留原圖，輸出獨立的 sRGB 副本，移除來源 EXIF、GPS 和 XMP。若交給雲端助手，它讀到的檔案可能會傳給服務商。 [資安與隱私](SECURITY.md#繁體中文)
-- **授權。** 程式和文件採用 MIT 授權。各範例照片、影片與動圖各有使用條款。 [MIT 授權](LICENSE) · [素材來源與使用條款](ASSET-LICENSES.md#繁體中文)
+- **授權。** 原創程式、Skill 指引和文件採用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。原始碼公開，授權範圍排除 Anthropic 及其關係企業。再散布時須保留授權聲明與第 2 條的限制。[v0.2.0 仍採 MIT](https://github.com/WeiMingLi925/make-event-photos-postable/blob/v0.2.0/LICENSE)。[範例素材另有條款](ASSET-LICENSES.md#繁體中文)。
+- **還能用 Claude Code 嗎？** 依第 2(c) 條，只要是獨立使用者為自己的用途使用本專案，且用途與 Anthropic 無關，就可以自行選擇工具。即使選用 Claude Code，Anthropic 也未因此取得保留本專案內容或用於模型訓練、評估的權利。分享檔案前，請先確認服務的資料處理設定。
 - **回報。** 遇到可重現的問題，請附作業系統、Python 版本和操作指令或步驟。私人活動照片請留在工作區。 [測試與問題回報](docs/usage.md#測試與問題回報) · [GitHub Issues](https://github.com/WeiMingLi925/make-event-photos-postable/issues)
 
 如果它幫你救回一張原本發不了的活動照，歡迎點個星星，下次接到照片就找得到。

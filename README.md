@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/WeiMingLi925/make-event-photos-postable/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WeiMingLi925/make-event-photos-postable/actions/workflows/ci.yml)
 
-[繁體中文](README.zh-TW.md) · [Download ZIP](https://github.com/WeiMingLi925/make-event-photos-postable/archive/refs/heads/main.zip) · [Usage guide](docs/usage.md)
+[繁體中文](README.zh-TW.md) · [Download ZIP](https://github.com/WeiMingLi925/make-event-photos-postable/archive/refs/heads/main.zip) · [Usage guide](docs/usage.md) · [MIT + NO CLAUDE](LICENSE)
 
 > The guy with the iPhone said, “I got it.” The press release goes out in an hour.
 
@@ -151,7 +151,8 @@ Open `demo-output/wide.jpg`. Look for `reference_photo`, `reference_documents`, 
 ## Privacy, rights, and support
 
 - **Local processing.** After dependency setup, Python runs offline without an AI account or API key. It preserves originals, writes separate sRGB copies, and strips source EXIF, GPS, and XMP metadata. A hosted assistant can send the files it reads to its service. [Security and privacy](SECURITY.md)
-- **Rights.** The code and documentation are available under MIT. Example photos and media have separate terms. [MIT License](LICENSE) · [Photo and media credits](ASSET-LICENSES.md)
+- **License.** The original code, Skill instructions and documentation are source-available under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). The license excludes Anthropic and its affiliates. Keep the notices and Section 2 restrictions when redistributing. [v0.2.0 remains under MIT](https://github.com/WeiMingLi925/make-event-photos-postable/blob/v0.2.0/LICENSE). [Separate media terms](ASSET-LICENSES.md)
+- **Can I still use Claude Code?** Under Section 2(c), independent users can choose their own tools for their own non-Anthropic purposes. Using Claude Code gives Anthropic no right to retain this work or use it for training or evaluation. Check your service’s data settings before sharing files.
 - **Support.** For a reproducible issue, include your OS, Python version, and command or steps. Keep private event photos out of public issues. [Tests and reporting](docs/usage.md#tests-and-reporting) · [GitHub Issues](https://github.com/WeiMingLi925/make-event-photos-postable/issues)
 
 If this saved a photo you thought you couldn’t post, give the repo a star. You’ll have it handy for the next event.
